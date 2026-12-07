@@ -1,0 +1,1724 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Seabriar Gate Desk v1.7.1 (Copy)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a desk console. Left rail = checked shipments; main = one shipment, summary first, evidence below. */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --panel-2:#f7f9fa; --line:#dfe4e8; --line-2:#c9d1d8;
+  --ink:#16222c; --ink-2:#4a5966; --ink-3:#7a8894;
+  --accent:#1f5f8b; --accent-ink:#ffffff; --accent-soft:#e3eef6;
+  --pass:#17784a; --pass-soft:#e2f3ea; --hold:#b42b2b; --hold-soft:#fbe6e4; --cd:#a05a00; --cd-soft:#fdf0dc; --nodec:#7a2fb0; --nodec-soft:#f2e7fa; --miss:#4b5563; --miss-soft:#eceff2;
+  --hi:#17784a; --med:#3d6c9a; --low:#a05a00;
+  --f-ui:"Public Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f151b; --panel:#161e26; --panel-2:#1b252e; --line:#26323d; --line-2:#33424f;
+  --ink:#e4eaef; --ink-2:#a9b6c1; --ink-3:#7d8b97;
+  --accent:#6aaee0; --accent-ink:#0b1620; --accent-soft:#17324a;
+  --pass:#4cc38a; --pass-soft:#123326; --hold:#f07a72; --hold-soft:#3a1715; --cd:#f0ad4e; --cd-soft:#3a2810; --nodec:#c58af0; --nodec-soft:#2c1a3c; --miss:#a9b3bd; --miss-soft:#232c35;
+  --hi:#4cc38a; --med:#7fb2e5; --low:#f0ad4e; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f151b; --panel:#161e26; --panel-2:#1b252e; --line:#26323d; --line-2:#33424f;
+  --ink:#e4eaef; --ink-2:#a9b6c1; --ink-3:#7d8b97;
+  --accent:#6aaee0; --accent-ink:#0b1620; --accent-soft:#17324a;
+  --pass:#4cc38a; --pass-soft:#123326; --hold:#f07a72; --hold-soft:#3a1715; --cd:#f0ad4e; --cd-soft:#3a2810; --nodec:#c58af0; --nodec-soft:#2c1a3c; --miss:#a9b3bd; --miss-soft:#232c35;
+  --hi:#4cc38a; --med:#7fb2e5; --low:#f0ad4e; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;text-wrap:balance}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand b{font-weight:800;font-size:16px;letter-spacing:.01em}
+.brand span{color:var(--ink-3);font-size:12.5px}
+.top .sp{flex:1}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line-2);border-radius:999px;padding:2px 10px;color:var(--ink-2);white-space:nowrap}
+.tag.draft{border-color:var(--cd);color:var(--cd)}
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}}
+.rail{display:flex;flex-direction:column;gap:12px;min-width:0}
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ph h2{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.ph .sp{flex:1}
+.pb{padding:14px 16px}
+.muted{color:var(--ink-3)}
+.small{font-size:12.5px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:var(--panel);border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:13px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.hist-item:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],select,textarea{background:var(--panel-2);border:1px solid var(--line-2);border-radius:6px;padding:6px 9px;min-width:0}
+textarea{width:100%;font-family:var(--f-mono);font-size:12px}
+/* history */
+.hist{display:flex;flex-direction:column}
+.hist-item{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;text-align:left;background:none;border-left:3px solid transparent;width:100%;border-top:0;border-right:0}
+.hist-item:hover{background:var(--panel-2)}
+.hist-item.on{background:var(--accent-soft);border-left-color:var(--accent)}
+.hist-item .id{font-weight:700;font-family:var(--f-mono)}
+.hist-item .when{grid-column:1/-1;font-size:11.5px;color:var(--ink-3)}
+.hist-empty{padding:14px;color:var(--ink-3);font-size:13px}
+/* status pills */
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-PASS{color:var(--pass);background:var(--pass-soft)} .s-MISMATCH{color:var(--hold);background:var(--hold-soft)}
+.s-CD{color:var(--cd);background:var(--cd-soft)} .s-NODEC{color:var(--nodec);background:var(--nodec-soft)} .s-MISSING{color:var(--miss);background:var(--miss-soft)}
+.r-AGREE,.r-PRESENT{color:var(--pass);background:var(--pass-soft)} .r-MISMATCH{color:var(--hold);background:var(--hold-soft)} .r-CANNOT{color:var(--cd);background:var(--cd-soft)} .r-BLANK{color:var(--nodec);background:var(--nodec-soft)}
+.ev{font-size:10.5px;font-weight:700;letter-spacing:.05em;border:1px solid currentColor;border-radius:4px;padding:0 5px;white-space:nowrap}
+.ev-HIGH{color:var(--hi)} .ev-MEDIUM{color:var(--med)} .ev-LOW{color:var(--low)} .ev-CD{color:var(--hold)}
+/* intake */
+.drop{border:1.5px dashed var(--line-2);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--panel-2);cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{font-size:15px}
+.intake-row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.intake-row label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-weight:600}
+.progress{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.prog-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-size:12.5px;padding:5px 10px;border-radius:6px;background:var(--panel-2)}
+.prog-row .st{color:var(--ink-3)} .prog-row.done .st{color:var(--pass)} .prog-row.err .st{color:var(--hold)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:18px 20px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);border-left:8px solid var(--miss)}
+.hero.s-PASS{border-left-color:var(--pass)} .hero.s-MISMATCH{border-left-color:var(--hold)} .hero.s-CD{border-left-color:var(--cd)} .hero.s-NODEC{border-left-color:var(--nodec)} .hero.s-MISSING{border-left-color:var(--miss)}
+.hero{color:var(--ink);background:var(--panel)}
+.hero .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.hero .status{font-size:clamp(22px,3.2vw,32px);font-weight:800;letter-spacing:-.01em;margin:4px 0 6px}
+.hero.s-PASS .status{color:var(--pass)} .hero.s-MISMATCH .status{color:var(--hold)} .hero.s-CD .status{color:var(--cd)} .hero.s-NODEC .status{color:var(--nodec)} .hero.s-MISSING .status{color:var(--miss)}
+.hero .meta{display:flex;gap:6px 18px;flex-wrap:wrap;color:var(--ink-2);font-size:13px}
+.hero .meta b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(84px,auto));gap:8px;align-content:start}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--panel-2)}
+.kpi .n{font-size:22px;font-weight:800;font-family:var(--f-mono)}
+.kpi .l{font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+@media (max-width:700px){.hero{grid-template-columns:minmax(0,1fr)} .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.docs-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.doc-chip{font-family:var(--f-mono);font-size:12px;font-weight:600;border:1px solid var(--line-2);border-radius:5px;padding:1px 8px}
+.doc-chip.ok{border-color:var(--pass);color:var(--pass)} .doc-chip.miss{border-color:var(--hold);color:var(--hold);text-decoration:line-through}
+.doc-chip.extra{color:var(--ink-3)}
+/* reasons */
+.reasons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.reasons li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 16px;border-bottom:1px solid var(--line)}
+.reasons li:last-child{border-bottom:0}
+.clause{font-family:var(--f-mono);font-size:12px;color:var(--ink-3);white-space:nowrap}
+/* two-column */
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
+.kv{display:grid;grid-template-columns:minmax(120px,36%) minmax(0,1fr);gap:0}
+.kv>div{padding:7px 0;border-bottom:1px solid var(--line)}
+.kv .k{color:var(--ink-3);font-size:12.5px;padding-right:12px}
+.kv .v{font-weight:600;overflow-wrap:anywhere}
+.kv .v small{display:block;font-weight:400;color:var(--ink-3);font-size:11.5px}
+.kv .sec{grid-column:1/-1;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);padding-top:14px;border-bottom:0}
+/* field table */
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:700;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel-2);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.rd{display:flex;flex-wrap:wrap;gap:4px 10px}
+.rd span.d{font-family:var(--f-mono);font-size:11px;color:var(--ink-3);font-weight:600;margin-right:3px}
+.rd .one{display:inline-flex;align-items:center;gap:5px;max-width:100%}
+.rd .val{font-family:var(--f-mono);font-size:12.5px;overflow-wrap:anywhere}
+.rd .one.out .val{color:var(--hold);font-weight:600}
+.cmt{color:var(--ink-2);font-size:12.5px;min-width:220px}
+/* attention */
+.att{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.att:last-child{border-bottom:0}
+@media (max-width:700px){.att{grid-template-columns:minmax(0,1fr)}}
+.crop{border:1px solid var(--line);border-radius:6px;background:#fff;max-width:100%;display:block}
+.att .f{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.att .f label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--ink-2);font-weight:600}
+.att .f input[type=text]{width:220px;max-width:100%}
+/* fixes & handoff */
+.fix{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.fix:last-child{border-bottom:0}
+.party{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:2px 7px;white-space:nowrap;align-self:start}
+.note h3{font-size:16px;margin-bottom:6px}
+.note .lead{font-weight:700;margin:6px 0 10px}
+.note table td:first-child{color:var(--ink-3);width:40%}
+.note em{color:var(--ink-3);font-size:12.5px;display:block;margin-top:8px}
+.foot{color:var(--ink-3);font-size:12px;text-align:center;padding:10px 0 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;font-weight:600;font-size:13px;z-index:20;max-width:calc(100% - 32px)}
+.empty-main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:800px){.empty-main{grid-template-columns:minmax(0,1fr)}}
+.step{padding:14px 16px}
+.step b{display:block;margin-bottom:4px}
+.order{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px}
+details summary{cursor:pointer;font-weight:600}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+/* v1.2: view switch + shipment board */
+.views{display:inline-flex;border:1px solid var(--line-2);border-radius:7px;padding:2px;gap:2px;background:var(--panel-2)}
+.vt{border:0;background:none;border-radius:5px;padding:5px 12px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.vt[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.vt:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.board-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:1100px){.board-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.board-grid{grid-template-columns:minmax(0,1fr)}}
+.bcard{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line);border-left:6px solid var(--line-2);border-radius:var(--r);background:var(--panel);padding:12px 14px;cursor:pointer;min-width:0}
+.bcard:hover{border-color:var(--accent)}
+.bcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bcard.s-PASS{border-left-color:var(--pass)} .bcard.s-MISMATCH{border-left-color:var(--hold)} .bcard.s-CD{border-left-color:var(--cd)} .bcard.s-NODEC{border-left-color:var(--nodec)} .bcard.s-MISSING{border-left-color:var(--miss)}
+.bcard.s-PASS,.bcard.s-MISMATCH,.bcard.s-CD,.bcard.s-NODEC,.bcard.s-MISSING{background:var(--panel);color:var(--ink)}
+.bcard.none{border-style:dashed;border-left-style:solid;color:var(--ink-3)}
+.bcard .top-l{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.bcard .sid{font-family:var(--f-mono);font-weight:700;font-size:15px}
+.bcard .st{font-weight:800;font-size:14px;line-height:1.25}
+.bcard.s-PASS .st{color:var(--pass)} .bcard.s-MISMATCH .st{color:var(--hold)} .bcard.s-CD .st{color:var(--cd)} .bcard.s-NODEC .st{color:var(--nodec)} .bcard.s-MISSING .st{color:var(--miss)}
+.bcard .cnt{display:flex;gap:5px;flex-wrap:wrap}
+.bdetail{scroll-margin-top:70px}
+.bdetail>summary{list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}
+.bdetail>summary::-webkit-details-marker{display:none}
+.bdetail>summary::before{content:"\25B8";color:var(--ink-3);font-size:12px}
+.bdetail[open]>summary::before{content:"\25BE"}
+.bdetail[open]>summary{border-bottom:1px solid var(--line)}
+.bdetail .sid{font-family:var(--f-mono);font-weight:700}
+.mx td,.mx th{white-space:normal}
+.mx td.cell{min-width:120px}
+.mx .v{display:block;font-family:var(--f-mono);font-size:12.5px;overflow-wrap:anywhere}
+.mx .cell.out .v{color:var(--hold);font-weight:700}
+.mx .cell.na{color:var(--ink-3);text-align:center}
+.mx .sub{display:block;font-size:11px;color:var(--ink-3);margin-top:2px}
+.bsub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+.bsub>div{min-width:0}
+.bsub>div+div{border-left:1px solid var(--line)}
+@media (max-width:900px){.bsub{grid-template-columns:minmax(0,1fr)} .bsub>div+div{border-left:0;border-top:1px solid var(--line)}}
+.bsub h3{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:12px 16px 0}
+/* v1.5: scan tip */
+.scan-tip{margin-top:12px;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--panel-2)}
+.scan-tip ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+/* v1.3: sections, sidebar nav, Ask Claude, analytics, settings */
+[hidden]{display:none!important}
+.sidenav{display:flex;flex-direction:column;padding:6px}
+.nav-i{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:9px 12px;border-radius:6px;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink-2);width:100%}
+.nav-i:hover{background:var(--panel-2);color:var(--ink)}
+.nav-i[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.nav-i:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.nav-i svg{width:18px;height:18px;flex:none}
+@media (max-width:900px){.sidenav{flex-direction:row;overflow-x:auto}.nav-i{width:auto;white-space:nowrap}}
+.subtabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hist-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line)}
+.hist-row .hist-item{border-bottom:0}
+.hx{margin-right:10px;border:1px solid var(--line-2);background:var(--panel);border-radius:5px;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 7px;cursor:pointer;color:var(--ink-2)}
+.hx:hover{border-color:var(--accent);color:var(--accent)}
+.askwrap{position:relative;display:inline-block}
+.askmenu{position:absolute;right:0;top:calc(100% + 4px);z-index:8;background:var(--panel);border:1px solid var(--line-2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:6px;width:min(330px,80vw);display:flex;flex-direction:column;gap:2px}
+.askmenu[hidden]{display:none}
+.askmenu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:13px}
+.askmenu button:hover,.askmenu button:focus-visible{background:var(--accent-soft)}
+.askmenu button b{display:block}
+.askmenu button span{color:var(--ink-3);font-size:12px}
+.askmenu .note{font-size:11.5px;color:var(--ink-3);padding:6px 10px 2px;border-top:1px solid var(--line);margin-top:4px}
+.bcard{cursor:default;padding:0}
+.bmain{display:flex;flex-direction:column;gap:6px;text-align:left;border:0;background:none;padding:12px 14px 8px;cursor:pointer;color:inherit;width:100%;min-width:0}
+.bmain:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:6px}
+.bact{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 12px}
+.bact .btn{padding:3px 9px;font-size:12px}
+/* analytics */
+:root{--e-hi:#1a7a4c;--e-med:#3f7fd0;--e-low:#c98a1a;--e-cd:#b3261e}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--e-hi:#36a46f;--e-med:#5f9fe3;--e-low:#c98f22;--e-cd:#e0524a} }
+:root[data-theme="dark"]{--e-hi:#36a46f;--e-med:#5f9fe3;--e-low:#c98f22;--e-cd:#e0524a}
+.an-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.an-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.an-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.an-grid{grid-template-columns:minmax(0,1fr)}}
+.barrow{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) 44px;gap:10px;align-items:center;padding:5px 0}
+.barrow .lab{font-size:12.5px;overflow-wrap:anywhere}
+.barrow .num{font-family:var(--f-mono);font-size:12.5px;text-align:right}
+.track{height:14px;border-radius:0 4px 4px 0;display:flex;gap:2px;min-width:0}
+.track .seg{height:100%;min-width:3px}
+.track .seg:last-child{border-radius:0 4px 4px 0}
+.seg.e-HIGH{background:var(--e-hi)} .seg.e-MEDIUM{background:var(--e-med)} .seg.e-LOW{background:var(--e-low)}
+.seg.e-CD{background:var(--e-cd);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 2px,transparent 2px 6px)}
+.seg.s-PASS{background:var(--pass)} .seg.s-MISMATCH{background:var(--hold)} .seg.s-CD{background:var(--cd)} .seg.s-NODEC{background:var(--nodec)} .seg.s-MISSING{background:var(--miss)}
+.seg.acc{background:var(--accent)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.an-empty{padding:28px 16px;text-align:center;color:var(--ink-3)}
+.ntbl td,.ntbl th{padding:6px 10px}
+.ntbl td.n{font-family:var(--f-mono);text-align:right}
+/* settings */
+.set-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.set-grid{grid-template-columns:minmax(0,1fr)}}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.fld small{font-weight:400;color:var(--ink-3)}
+.seg-ctl{align-self:flex-start;display:inline-flex;border:1px solid var(--line-2);border-radius:7px;padding:2px;gap:2px;background:var(--panel-2)}
+.seg-ctl button{border:0;background:none;border-radius:5px;padding:5px 12px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.seg-ctl button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.about dt{font-size:12px;color:var(--ink-3);margin-top:8px}
+.about dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+/* v1.7.1: save help */
+.savehelp{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.savehelp-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-width:460px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.savehelp-box h3{margin:0 0 8px;font-size:16px}.savehelp-box p{margin:0 0 10px;line-height:1.45}
+.savehelp-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+</style>
+
+<header class="top"><div class="top-in">
+  <div class="brand"><b>Seabriar Gate Desk</b><span>C4-A customs document gate · rules GR-C4 V1.1</span></div>
+  <div class="sp"></div>
+  <span class="tag draft">Draft — for approval</span>
+  <span class="tag">The gate does not clear goods</span>
+</div></header>
+
+<div class="shell">
+  <aside class="rail">
+    <nav class="panel sidenav" aria-label="Sections">
+      <button type="button" class="nav-i" data-sec="shipments" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>Shipments</button>
+      <button type="button" class="nav-i" data-sec="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/></svg>Analytics</button>
+      <button type="button" class="nav-i" data-sec="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    </nav>
+    <div id="railShipments" class="rail">
+    <section class="panel">
+      <div class="ph"><h2>Checked shipments</h2><div class="sp"></div><button class="btn" id="exportAll" type="button" title="One workbook with every shipment in this list">Export all</button></div>
+      <div class="hist" id="hist"><div class="hist-empty">Shipments you check appear here and stay on this device.</div></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>Status order (§5)</h2></div>
+      <div class="pb small">
+        <ol class="order">
+          <li><span class="pill s-MISSING">Missing document</span></li>
+          <li><span class="pill s-NODEC">No declaration number</span></li>
+          <li><span class="pill s-CD">Cannot determine</span></li>
+          <li><span class="pill s-MISMATCH">Mismatch</span></li>
+          <li><span class="pill s-PASS">Gate passed</span></li>
+        </ol>
+        <p class="muted" style="margin:10px 0 0">The first that applies is the status. Every reason is listed. A shipment never passes without a readable declaration number.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>How values are read</h2></div>
+      <div class="pb small" style="display:flex;flex-direction:column;gap:6px">
+        <div><span class="ev ev-HIGH">HIGH</span> PDF with a text layer: the printed text itself.</div>
+        <div><span class="ev ev-MEDIUM">MEDIUM</span> Image read by text recognition. Check it against the page.</div>
+        <div><span class="ev ev-LOW">LOW</span> Recognition unsure. A second person re-reads it (§3.2).</div>
+        <div><span class="ev ev-CD">CANNOT DETERMINE</span> Blurred, unreadable or contradictory. No value is offered (§3.3).</div>
+        <div class="muted">An empty box is recorded as NOT STATED.</div>
+      </div>
+    </section>
+    </div>
+    <section class="panel" id="railOther" hidden><div class="pb small muted" id="railOtherText"></div></section>
+  </aside>
+
+  <main class="main">
+    <div id="secShipments" class="main">
+    <div class="subtabs">
+      <div class="views" role="tablist" aria-label="Shipments view">
+        <button type="button" class="vt" role="tab" id="tabCheck" data-view="check" aria-selected="true">Check a shipment</button>
+        <button type="button" class="vt" role="tab" id="tabBoard" data-view="board" aria-selected="false">Read &amp; status board</button>
+      </div>
+    </div>
+    <div id="viewBoard" class="main" hidden></div>
+    <div id="viewCheck" class="main">
+    <section class="panel" id="intake">
+      <div class="ph"><h2>Check a shipment</h2><div class="sp"></div><span class="muted small" id="engineState">Reader idle</span></div>
+      <div class="pb">
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose shipment documents">
+          <b>Drop the shipment's documents here</b>
+          <span class="muted small">PDF, PNG or JPG files, or a ZIP folder. One shipment or several: files are grouped by the shipment number printed on them.</span>
+          <span class="btn primary" aria-hidden="true">Choose files</span>
+        </div>
+        <input type="file" id="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.zip,application/pdf,image/*,application/zip" hidden>
+        <div class="intake-row">
+          <label>Shipment ID if not printed <input type="text" id="sidIn" placeholder="e.g. S09" size="10"></label>
+          <label>Mode if no BL/AWB <select id="modeIn"><option value="">Detect</option><option>SEA</option><option>AIR</option></select></label>
+          <label>Your name (reader) <input type="text" id="meIn" placeholder="e.g. Member 2" size="14"></label>
+        </div>
+        <details class="scan-tip"><summary>How to scan for the best reading</summary>
+          <ul>
+            <li><b>Best:</b> upload the PDF that has a text layer (the original from the sender). It is read exactly and every value is HIGH.</li>
+            <li>Scan, don't photograph: <b>300 dpi</b>, page flat and straight, greyscale or black and white.</li>
+            <li>Save as <b>PNG or PDF</b>, not JPEG: JPEG smudges small digits such as 6 and 8.</li>
+            <li>With a phone, use a scanner app (for example Notes or Office Lens), even light, no shadow or glare, the page filling the frame.</li>
+            <li>Don't screenshot a zoomed-in page; it makes the text softer.</li>
+          </ul>
+          <p class="muted small" style="margin:6px 0 0">The portal straightens tilted pages, evens out lighting and re-reads unsure boxes on its own. Anything still unsure stays LOW or CANNOT DETERMINE for a person to read (§3.2, §3.3). It never guesses a value.</p>
+        </details>
+        <div class="progress" id="prog"></div>
+        <p class="muted small" id="localNote" hidden>This page was opened as a file on this computer. PDFs with text still read here; photos and scans need the live link (or the folder served with <code>python3 -m http.server</code>).</p>
+      </div>
+    </section>
+
+    <div id="result"></div>
+    </div>
+    </div>
+    <div id="secAnalytics" class="main" hidden></div>
+    <div id="secSettings" class="main" hidden></div>
+
+    <p class="foot">SYNTHETIC — for teaching. Every company, person, number and document is fictional. Documents are read in this browser and are not uploaded anywhere.</p>
+  </main>
+</div>
+
+<script src="lib/jszip-3.10.1.min.js"></script>
+<script src="lib/xlsx-0.18.5.core.min.js"></script>
+<script src="vendor/tesseract.min.js"></script>
+<script src="lib/docx-9.5.1.iife.js"></script>
+<script src="gate_engine.js"></script>
+<script src="reader.js"></script>
+<script>
+(function () {
+'use strict';
+var E = window.GateEngine, R = window.GateReader;
+var BASE = new URL('./', location.href);
+var VERSION = 'portal v1.7.1 · 2026-12-07';
+// Pack metadata (SHIPMENT_INDEX.csv): which documents each pack shipment requires (§1.1). No document content.
+var INDEX = {
+  S01: { mode: 'SEA', desk_job_ref: 'SBF-26-3101', loaded_at: 'Nhava Sheva, India', documents_expected: ['BL', 'INV', 'PL', 'COO', 'DEC'] },
+  S02: { mode: 'SEA', desk_job_ref: 'SBF-26-3114', loaded_at: 'Ningbo, China', documents_expected: ['BL', 'INV', 'PL', 'DEC'] },
+  S03: { mode: 'AIR', desk_job_ref: 'SBF-26-3122', loaded_at: 'Frankfurt (FRA), Germany', documents_expected: ['AWB', 'INV', 'PL', 'DEC'] },
+  S04: { mode: 'SEA', desk_job_ref: 'SBF-26-3127', loaded_at: 'Valencia, Spain', documents_expected: ['BL', 'INV', 'PL', 'COO', 'DEC'] },
+  S05: { mode: 'AIR', desk_job_ref: 'SBF-26-3133', loaded_at: 'Milan Malpensa (MXP), Italy', documents_expected: ['AWB', 'INV', 'PL', 'DEC'] },
+  S06: { mode: 'SEA', desk_job_ref: 'SBF-26-3141', loaded_at: 'Hai Phong, Viet Nam', documents_expected: ['BL', 'INV', 'PL', 'COO', 'DEC'] },
+  S07: { mode: 'SEA', desk_job_ref: 'SBF-26-3150', loaded_at: 'Port Klang, Malaysia', documents_expected: ['BL', 'INV', 'PL', 'COO', 'DEC'] },
+  S08: { mode: 'AIR', desk_job_ref: 'SBF-26-3158', loaded_at: 'London Heathrow (LHR), United Kingdom', documents_expected: ['AWB', 'INV', 'PL', 'DEC'] }
+};
+var DOC_ORDER = ['BL', 'AWB', 'INV', 'PL', 'COO', 'DEC'];
+var CD = 'CANNOT DETERMINE';
+
+var S = { ships: {}, current: null, history: [] }; // ships: live records with page images; history: saved summaries
+
+function $(id) { return document.getElementById(id); }
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(msg) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3200); }
+function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function stamp() { return new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); }
+function me() { return ($('meIn').value || '').trim(); }
+try { $('meIn').value = localStorage.getItem('c4gate.me') || ''; } catch (e) {}
+$('meIn').addEventListener('change', function () { try { localStorage.setItem('c4gate.me', me()); } catch (e) {} });
+
+// ---------------- capabilities ----------------
+var capDownloads = null, capDb = null, uid = null, capDownloadsP = null;
+var IN_CLAUDE = !!(window.claude && window.claude.use);
+(async function () {
+  if (!IN_CLAUDE) return;
+  capDownloadsP = window.claude.use('downloads').catch(function () { return null; });
+  capDownloads = await capDownloadsP;
+  try {
+    var db = await window.claude.use('db'), user = await window.claude.use('user');
+    if (db && user) { uid = await user.id(); if (uid) { capDb = db; loadHistory(); } }
+  } catch (e) {}
+})();
+
+// ---------------- history (memory) ----------------
+function histCol() { return capDb.collection('data/users/' + uid + '/checks'); }
+function loadHistory() {
+  var local = [];
+  try { local = JSON.parse(localStorage.getItem('c4gate.history') || '[]'); } catch (e) {}
+  if (!capDb) { S.history = local; renderHistory(); return; }
+  var timer = setTimeout(function () { if (!S.history.length) { S.history = local; renderHistory(); } }, 10000);
+  histCol().get().then(function (snap) {
+    clearTimeout(timer);
+    var list = snap.docs.map(function (d) { var x = d.data(); x._id = d.id; return x; });
+    // keep local-only entries too
+    local.forEach(function (l) { if (!list.some(function (x) { return x._id === l._id; })) list.push(l); });
+    list.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    S.history = list; renderHistory();
+  }, function () { clearTimeout(timer); S.history = local; renderHistory(); });
+}
+function saveRecord(rec) {
+  var i = S.history.findIndex(function (x) { return x._id === rec._id; });
+  if (i >= 0) S.history[i] = rec; else S.history.unshift(rec);
+  try { localStorage.setItem('c4gate.history', JSON.stringify(S.history.slice(0, 60))); } catch (e) {}
+  if (capDb) { try { histCol().doc(rec._id).set(JSON.parse(JSON.stringify(rec))).catch(function () {}); } catch (e) {} }
+  renderHistory();
+}
+function deleteRecord(id) {
+  S.history = S.history.filter(function (x) { return x._id !== id; });
+  try { localStorage.setItem('c4gate.history', JSON.stringify(S.history.slice(0, 60))); } catch (e) {}
+  if (capDb) { try { histCol().doc(id).delete().catch(function () {}); } catch (e) {} }
+  if (S.current === id) { S.current = null; $('result').innerHTML = ''; renderEmpty(); }
+  renderHistory();
+}
+function renderHistory() {
+  var h = $('hist');
+  if (!S.history.length) { h.innerHTML = '<div class="hist-empty">Shipments you check appear here and stay on this device.</div>'; refreshSections(); return; }
+  refreshSections();
+  h.innerHTML = S.history.map(function (r) {
+    return '<div class="hist-row"><button type="button" class="hist-item' + (r._id === S.current ? ' on' : '') + '" data-id="' + esc(r._id) + '"><span class="id">' + esc(r.sid) + '</span><span><span class="pill s-' + esc(r.statusCode) + '">' + esc(shortStatus(r.statusCode)) + '</span></span><span class="when">' + esc(r.when) + (r.mode ? ' · ' + esc(r.mode) : '') + '</span></button><button type="button" class="hx" data-xlsx="' + esc(r._id) + '" title="Excel workbook for ' + esc(r.sid) + '" aria-label="Export ' + esc(r.sid) + ' to Excel">XLSX</button></div>';
+  }).join('');
+}
+$('hist').addEventListener('click', function (e) {
+  var x = e.target.closest('[data-xlsx]');
+  if (x) { var xr = recById(x.getAttribute('data-xlsx')); if (xr) exportXlsx([xr], 'C4_GATE_' + xr.sid + '_' + today() + '.xlsx'); return; }
+  var b = e.target.closest('.hist-item'); if (!b) return;
+  var id = b.getAttribute('data-id');
+  if (!S.ships[id]) { var r = S.history.find(function (x) { return x._id === id; }); if (!r) return; S.ships[id] = fromRecord(r); }
+  S.current = id; setSection('shipments'); setView('check'); evaluate(S.ships[id]); renderHistory(); window.scrollTo({ top: 0 });
+});
+function shortStatus(c) { return { PASS: 'Gate passed', MISMATCH: 'Mismatch', CD: 'Cannot determine', NODEC: 'No decl. no.', MISSING: 'Missing doc' }[c] || c; }
+
+// ---------------- intake ----------------
+var drop = $('drop'), fileIn = $('file');
+drop.addEventListener('click', function () { fileIn.click(); });
+drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
+['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+drop.addEventListener('drop', function (e) { handleFiles(Array.from(e.dataTransfer.files || [])); });
+fileIn.addEventListener('change', function () { handleFiles(Array.from(fileIn.files || [])); fileIn.value = ''; });
+
+function kindOf(name) {
+  var n = name.toLowerCase();
+  if (/\.pdf$/.test(n)) return 'pdf';
+  if (/\.(png|jpe?g|webp)$/.test(n)) return 'img';
+  if (/\.zip$/.test(n)) return 'zip';
+  return '';
+}
+async function expand(files) {
+  var out = [];
+  for (var i = 0; i < files.length; i++) {
+    var f = files[i], k = kindOf(f.name);
+    if (k === 'zip') {
+      try {
+        var z = await JSZip.loadAsync(f), names = Object.keys(z.files);
+        for (var j = 0; j < names.length; j++) {
+          var zn = names[j], ent = z.files[zn];
+          if (ent.dir || /(^|\/)__MACOSX\//.test(zn) || /(^|\/)\./.test(zn)) continue;
+          var kk = kindOf(zn); if (!kk || kk === 'zip') continue;
+          out.push({ name: zn.split('/').pop(), path: zn, kind: kk, blob: await ent.async('blob') });
+        }
+      } catch (e) { out.push({ name: f.name, kind: 'bad', err: 'The ZIP folder could not be opened.' }); }
+    } else if (k) out.push({ name: f.name, path: f.name, kind: k, blob: f });
+    else out.push({ name: f.name, kind: 'bad', err: 'Not a PDF, image or ZIP; skipped.' });
+  }
+  return out;
+}
+
+// ---------------- page loading ----------------
+var pdfjsP = null, ocrP = null;
+var LOCAL_FILE = location.protocol === 'file:';
+if (LOCAL_FILE) $('localNote').hidden = false;
+// A page opened by double-click (file://) may not import modules from disk; then the PDF reader is
+// loaded from vendor/pdfjs-bundle.js (a plain script holding the same pdf.js 4.10.38 sources) and run in-page.
+function loadScript(src) {
+  return new Promise(function (ok, no) { var el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = function () { no(new Error('could not load ' + src)); }; document.head.appendChild(el); });
+}
+function blobImport(code) { return import(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))); }
+async function pdfjsFromBundle() {
+  if (!window.__C4_PDFJS) await loadScript(new URL('vendor/pdfjs-bundle.js', BASE).href);
+  var m = await blobImport(window.__C4_PDFJS.lib);
+  globalThis.pdfjsWorker = await blobImport(window.__C4_PDFJS.worker); // pdf.js then reads in this page, no worker file needed
+  return m;
+}
+function pdfjs() {
+  if (!pdfjsP) {
+    pdfjsP = import(new URL('vendor/pdf.min.mjs', BASE).href)
+      .then(function (m) { m.GlobalWorkerOptions.workerSrc = new URL('vendor/pdf.worker.min.mjs', BASE).href; return m; })
+      .catch(function () { return pdfjsFromBundle(); })
+      .catch(function (e) { pdfjsP = null; var x = new Error('PDF reader could not start in this browser (' + (e && e.message || e) + ')'); x.code = 'NOLIB'; throw x; });
+  }
+  return pdfjsP;
+}
+// Plain-language reason a PDF could not be read
+function pdfWhy(e) {
+  var n = e && e.name || '', m = String(e && e.message || e);
+  if (e && e.code === 'NOLIB') return LOCAL_FILE ? 'PDF reader blocked: this page was opened as a file. Use the live link.' : 'PDF reader could not start in this browser';
+  if (n === 'PasswordException' || /password/i.test(m)) return 'PDF is password-protected: save it again without a password';
+  if (n === 'InvalidPDFException' || /invalid pdf/i.test(m)) return 'Not a valid PDF (damaged or not really a PDF): export it again';
+  if (/empty|zero/i.test(m)) return 'The PDF file is empty (0 bytes): save it again';
+  return 'Could not open this PDF (' + m.slice(0, 90) + ')';
+}
+function ocr() {
+  if (!ocrP) {
+    $('engineState').textContent = 'Starting the image reader…';
+    ocrP = Tesseract.createWorker('eng', 1, {
+      workerPath: new URL('vendor/worker-shim.js', BASE).href, corePath: new URL('vendor/core/', BASE).href,
+      langPath: new URL('vendor/lang', BASE).href, gzip: true, workerBlobURL: false
+    }).then(async function (w) { await w.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' }); $('engineState').textContent = 'Image reader ready'; return w; });
+    ocrP.catch(function () { $('engineState').textContent = 'Image reader unavailable in this browser'; });
+  }
+  return ocrP;
+}
+function grayOf(canvas) {
+  var ctx = canvas.getContext('2d', { willReadFrequently: true }), d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  return { w: canvas.width, h: canvas.height, gray: R.toGray(d, canvas.width, canvas.height) };
+}
+function grayCanvas(img, k) {
+  var c1 = document.createElement('canvas'); c1.width = img.w; c1.height = img.h;
+  var ctx = c1.getContext('2d'), id = ctx.createImageData(img.w, img.h);
+  for (var i = 0; i < img.w * img.h; i++) { var v = img.gray[i]; id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
+  ctx.putImageData(id, 0, 0);
+  if (k === 1) return c1;
+  var c2 = document.createElement('canvas'); c2.width = Math.round(img.w * k); c2.height = Math.round(img.h * k);
+  var x2 = c2.getContext('2d'); x2.imageSmoothingEnabled = true; x2.imageSmoothingQuality = 'high'; x2.drawImage(c1, 0, 0, c2.width, c2.height);
+  return c2;
+}
+async function ocrWords(img) {
+  var w = await ocr(), k = img.w < 1800 ? 2 : 1;
+  var scale = function (blocks) { return R.ocrBlocksToWords(blocks).map(function (x) { return { t: x.t, conf: x.conf, x0: x.x0 / k, x1: x.x1 / k, y0: x.y0 / k, y1: x.y1 / k }; }); };
+  var r1 = await w.recognize(grayCanvas(img, k), {}, { blocks: true });
+  var r2 = await w.recognize(grayCanvas(R.prepForOcr(img), k), {}, { blocks: true });
+  return { words: scale(r1.data.blocks), words2: scale(r2.data.blocks) };
+}
+async function loadOne(f, setState) {
+  var page = { file: f.name, path: f.path };
+  if (f.kind === 'pdf') {
+    setState('opening PDF');
+    var doc, pg, vp1, vp;
+    try {
+      var lib = await pdfjs(), bytes = new Uint8Array(await f.blob.arrayBuffer());
+      if (!bytes.length) throw new Error('empty file');
+      // re-saved / edited PDFs: tolerate damaged cross-reference tables and ignore form-field widgets
+      doc = await lib.getDocument({ data: bytes, stopAtErrors: false, isEvalSupported: false, enableXfa: false }).promise;
+      page.pages = doc.numPages;
+      pg = await doc.getPage(1); vp1 = pg.getViewport({ scale: 1 }); vp = pg.getViewport({ scale: 2 });
+    } catch (e) { console.error('[Gate Desk] PDF open failed:', f.name, e); var x = new Error(pdfWhy(e)); x.shown = true; throw x; }
+    var cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    var drawn = true;
+    try { await pg.render({ canvasContext: ctx, viewport: vp }).promise; } catch (e) { drawn = false; console.warn('[Gate Desk] PDF page drawing failed:', f.name, e); }
+    page.canvas = cv; page.img = grayOf(cv);
+    var tc = null;
+    try { tc = await pg.getTextContent(); } catch (e) { console.warn('[Gate Desk] PDF text layer unreadable:', f.name, e); }
+    page.words = tc ? R.pdfItemsToWords(tc.items, vp1.height, 2) : [];
+    if (page.words.length >= 8) page.source = 'text';
+    else if (!drawn) { var y = new Error('PDF opened but its page could not be drawn or read: print it to PDF again, or upload a screenshot'); y.shown = true; throw y; }
+    else { setState(tc ? 'no text layer: reading the page image' : 'text layer unreadable: reading the page image'); var o = await ocrWords(page.img); page.words = o.words; page.words2 = o.words2; page.source = 'ocr'; page.ocrFallback = true; }
+  } else {
+    setState('reading image');
+    var bmp = await createImageBitmap(f.blob);
+    var c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+    var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(bmp, 0, 0);
+    setState('preparing image'); var pc = prepPage(c); page.prep = pc.info;
+    page.canvas = pc.canvas; page.img = pc.img;
+    var o2 = await ocrWords(page.img); page.words = o2.words; page.words2 = o2.words2; page.source = 'ocr';
+  }
+  var text = R.segments(page.words).map(function (s) { return s.t; }).join('\n');
+  page.text = text;
+  page.doc = R.detectDoc(text, f.name);
+  page.sid = R.detectShipment(text, f.path || f.name);
+  return page;
+}
+
+var busy = false;
+async function handleFiles(files) {
+  if (busy) { toast('Still reading the last batch.'); return; }
+  if (!files.length) return;
+  busy = true;
+  var prog = $('prog'); prog.innerHTML = '';
+  var list = await expand(files);
+  var pages = [];
+  for (var i = 0; i < list.length; i++) {
+    var f = list[i], row = document.createElement('div');
+    row.className = 'prog-row'; row.innerHTML = '<span>' + esc(f.path || f.name) + '</span><span class="st">waiting</span>';
+    prog.appendChild(row); f.row = row;
+  }
+  for (i = 0; i < list.length; i++) {
+    f = list[i]; var st = f.row.querySelector('.st');
+    if (f.kind === 'bad') { f.row.classList.add('err'); st.textContent = f.err; continue; }
+    try {
+      var p = await loadOne(f, function (t) { st.textContent = t + '…'; });
+      if (!p.doc) { f.row.classList.add('err'); st.textContent = 'Document type not recognised; skipped'; continue; }
+      pages.push(p); f.row.classList.add('done');
+      st.textContent = p.doc + (p.sid ? ' · ' + p.sid : '') + ' · ' + (p.source === 'text' ? 'PDF text' : 'image text recognition') + (p.pages > 1 ? ' · page 1 of ' + p.pages + ' read' : '');
+    } catch (e) {
+      f.row.classList.add('err');
+      console.error('[Gate Desk] could not read', f.name, e);
+      st.textContent = e && e.shown ? e.message
+        : (f.kind === 'img' || /tesseract|worker|wasm|traineddata|fetch/i.test(String(e))) ? (LOCAL_FILE ? 'Image reader blocked: this page was opened as a file. Use the live link.' : 'Image reader could not run here; fields will need a pasted reading')
+        : 'Could not open this file (' + String(e && e.message || e).slice(0, 90) + ')';
+      if (f.kind === 'img') { var d0 = R.detectDoc('', f.name); if (d0) pages.push({ file: f.name, doc: d0, sid: R.detectShipment('', f.path || f.name), source: 'none', words: [], img: null }); }
+    }
+  }
+  // group by shipment
+  var fallbackSid = ($('sidIn').value || '').trim().toUpperCase() || ('NEW-' + String(Date.now()).slice(-4));
+  var groups = {};
+  pages.forEach(function (p) { var sid = p.sid || fallbackSid; (groups[sid] = groups[sid] || []).push(p); });
+  var ids = Object.keys(groups).sort();
+  for (var gi = 0; gi < ids.length; gi++) {
+    var sid = ids[gi], rec = newShipment(sid, groups[sid]);
+    try { await refineShipment(rec, function (t) { $('engineState').textContent = t; }); } catch (e) { console.warn('[Gate Desk] box re-read skipped', e); }
+    S.ships[rec._id] = rec; S.current = rec._id;
+    evaluate(rec); persist(rec);
+  }
+  $('engineState').textContent = 'Image reader ready';
+  if (ids.length > 1) toast(ids.length + ' shipments checked. Pick one in the list to see it.');
+  if (ids.length) { var first = ids[0]; var r0 = Object.values(S.ships).filter(function (x) { return x.sid === first; }).pop(); if (r0) { S.current = r0._id; evaluate(r0); } }
+  renderHistory();
+  busy = false;
+}
+
+function newShipment(sid, pages) {
+  var docs = {}, dup = [];
+  pages.forEach(function (p) { if (docs[p.doc]) dup.push(p.doc + ' (' + p.file + ')'); else docs[p.doc] = p; });
+  var ix = INDEX[sid];
+  // v1.6: mode comes from the transport document itself; the pack index is used only when the documents are the pack's own
+  var mode = docs.AWB ? 'AIR' : (docs.BL ? 'SEA' : (ix ? ix.mode : ($('modeIn').value || 'SEA')));
+  var rec = { _id: sid + '-' + Date.now().toString(36), sid: sid, ts: Date.now(), when: stamp(), mode: mode, known: false,
+    desk_job_ref: 'NOT STATED', loaded_at: 'NOT STATED', expected: [],
+    docs: docs, dup: dup, overrides: {}, pasted: [], broker: SET.broker || '', preparedBy: SET.preparedBy || me(), checkedBy: '', rows: null, info: {} };
+  readAll(rec);
+  var T = mode === 'AIR' ? 'AWB' : 'BL', TI = rec.info[T] || {};
+  var port = TI[mode === 'AIR' ? 'aod' : 'pol'] || '';
+  var packs = [];
+  Object.keys(docs).forEach(function (d) { var n = (rec.info[d] || {}).packName || ((docs[d].text || '').match(/teaching pack\s+([A-Za-z0-9][A-Za-z0-9\-]*)/i) || [])[1]; if (n && packs.indexOf(n) < 0) packs.push(n); });
+  var why = '';
+  if (ix) {
+    var other = packs.filter(function (n) { return n.toUpperCase().replace(/[^A-Z0-9]/g, '') !== 'C4A'; });
+    if (other.length) why = 'its documents name teaching pack ' + other.join(', ') + ', not C4-A';
+    else if (docs[T] && port && !samePlace(port, ix.loaded_at)) why = 'its ' + T + ' shows loading at ' + port + ', not ' + ix.loaded_at + ' as in the pack index';
+    else if ((docs.BL || docs.AWB) && mode !== ix.mode) why = 'it is a ' + mode + ' shipment; the pack\'s ' + sid + ' is ' + ix.mode;
+  }
+  rec.known = !!ix && !why; rec.notPackWhy = why;
+  if (rec.known) {
+    rec.mode = ix.mode; rec.desk_job_ref = ix.desk_job_ref; rec.loaded_at = ix.loaded_at; rec.expected = ix.documents_expected.slice();
+  } else {
+    rec.loaded_at = port || 'NOT STATED'; rec.loadedSrc = port ? T : '';
+    var dj = null; DOC_ORDER.forEach(function (d) { if (!dj && rec.info[d] && rec.info[d].deskJob) dj = { v: rec.info[d].deskJob, src: d }; });
+    if (dj) { rec.desk_job_ref = dj.v; rec.deskJobSrc = dj.src; }
+    rec.expected = [mode === 'AIR' ? 'AWB' : 'BL', 'INV', 'PL', 'DEC'].concat(docs.COO ? ['COO'] : []);
+  }
+  return rec;
+}
+// the same port or airport, allowing for small reading differences ("Nhava Sheva, India" / "Nhava Sheva")
+function samePlace(a, b) {
+  var na = String(a).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), nb = String(b).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  if (!na || !nb) return true;
+  return na === nb || na.indexOf(nb) >= 0 || nb.indexOf(na) >= 0 || na.split(' ')[0] === nb.split(' ')[0];
+}
+function readAll(rec) {
+  var rows = [], info = {};
+  DOC_ORDER.forEach(function (d) {
+    var p = rec.docs[d]; if (!p) return;
+    var who = p.source === 'text' ? 'Gate Desk reader (PDF text)' : 'Gate Desk reader (OCR)';
+    var out;
+    if (p.source === 'none' || !p.img) {
+      out = { rows: (R.CARRIES[(d === 'BL' || d === 'AWB') ? 'T' : d] || []).map(function (k) { return { field: R.F[k], value: CD, status: CD, note: 'Image reader could not run in this browser; no value offered (GR-C4 3.3). Paste a reading.' }; }), info: {} };
+    } else out = R.readPage({ doc: d, mode: rec.mode, source: p.source, words: p.words, words2: p.words2, img: p.img });
+    if (isPhoto(p)) out.rows.forEach(function (r) { if (r.status === 'MEDIUM') { r.status = 'LOW'; r.note += PHOTO_NOTE; } });
+    out.rows.forEach(function (r) { rows.push({ shipment_id: rec.sid, document: d, field: r.field, value: r.value, status: r.status, note: r.note, read_by: who, second_value: '', second_status: '', second_reader: '', box: r.box, raw: r }); });
+    info[d] = out.info;
+  });
+  rec.rows = rows; rec.info = info;
+}
+function fromRecord(r) {
+  var x = JSON.parse(JSON.stringify(r)); x.docs = {}; (r.present || []).forEach(function (d) { x.docs[d] = { doc: d, file: '(not kept)', source: 'saved' }; });
+  return x;
+}
+
+// ---------------- v1.5: better image readings ----------------
+// 1) Page level (photos and tilted scans only): straighten the page and even out uneven lighting.
+//    A clean, straight scan is left exactly as it is, so its readings do not change.
+function otsu(g) {
+  var h = new Float64Array(256), n = g.length, i, sum = 0, sB = 0, wB = 0, best = 0, thr = 128;
+  for (i = 0; i < n; i++) h[g[i]]++;
+  for (i = 0; i < 256; i++) sum += i * h[i];
+  for (i = 0; i < 256; i++) { wB += h[i]; if (!wB) continue; var wF = n - wB; if (!wF) break; sB += i * h[i]; var mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; thr = i; } }
+  return thr;
+}
+function skewAngle(img) {
+  var step = Math.max(1, Math.round(img.w / 1000)), pts = [], thr = Math.min(otsu(img.gray), 160), x, y;
+  var W = img.w, G = img.gray, d = 3 * step;
+  // only the top and bottom edges of ink (text lines, table rules): solid dark areas such as the table top around a photo are ignored
+  for (y = d; y < img.h - d; y += step) for (x = 0; x < W; x += step) { var v = G[y * W + x]; if (v < thr && ((G[(y - d) * W + x] >= thr) !== (G[(y + d) * W + x] >= thr))) pts.push(x, y); }
+  if (pts.length < 2000) return 0;
+  var stride = Math.max(2, 2 * Math.floor(pts.length / 2 / 60000)), best = 0, bestA = 0;
+  for (var a = -6; a <= 6.001; a += 0.2) {
+    var r = a * Math.PI / 180, s = Math.sin(r), c = Math.cos(r), bins = new Float64Array(Math.ceil((img.h + img.w) / 2) + 4), off = img.w / 2 + 2;
+    for (var i = 0; i < pts.length; i += stride) { var yy = (-pts[i] * s + pts[i + 1] * c) / 2 + off; bins[yy | 0]++; }
+    var sc = 0; for (var j = 0; j < bins.length; j++) sc += bins[j] * bins[j];
+    if (sc > best) { best = sc; bestA = a; }
+  }
+  return Math.abs(bestA) < 1 ? 0 : bestA;   // v1.6: a tilt under 1 degree is an ordinary scan; recognition handles it
+}
+function lightingSpread(img) {
+  var B = 48, vals = [];
+  for (var by = 0; by + B <= img.h; by += B) for (var bx = 0; bx + B <= img.w; bx += B) {
+    var mx = 0; for (var y = by; y < by + B; y += 3) for (var x = bx; x < bx + B; x += 3) { var v = img.gray[y * img.w + x]; if (v > mx) mx = v; }
+    vals.push(mx);
+  }
+  vals.sort(function (a, b) { return a - b; });
+  return vals.length ? vals[Math.floor(vals.length * 0.9)] - vals[Math.floor(vals.length * 0.1)] : 0;
+}
+function flatten(img) {
+  // background = brightest value nearby (paper), smoothed; each pixel is divided by it
+  var B = 32, gw = Math.ceil(img.w / B), gh = Math.ceil(img.h / B), bg = new Float64Array(gw * gh), x, y;
+  for (var gy = 0; gy < gh; gy++) for (var gx = 0; gx < gw; gx++) {
+    var hist = new Uint32Array(256), n = 0;
+    for (y = gy * B; y < Math.min(img.h, gy * B + B); y += 2) for (x = gx * B; x < Math.min(img.w, gx * B + B); x += 2) { hist[img.gray[y * img.w + x]]++; n++; }
+    var k = 0, t = n * 0.9, v = 0; for (v = 0; v < 256; v++) { k += hist[v]; if (k >= t) break; }
+    bg[gy * gw + gx] = Math.max(v, 60);
+  }
+  var bg2 = new Float64Array(gw * gh);
+  for (gy = 0; gy < gh; gy++) for (gx = 0; gx < gw; gx++) { var m = 0; for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var yy = Math.min(gh - 1, Math.max(0, gy + dy)), xx = Math.min(gw - 1, Math.max(0, gx + dx)); m = Math.max(m, bg[yy * gw + xx]); } bg2[gy * gw + gx] = m; }
+  var out = new Uint8Array(img.w * img.h);
+  for (y = 0; y < img.h; y++) for (x = 0; x < img.w; x++) {
+    var fx = Math.min(gw - 1.001, Math.max(0, x / B - 0.5)), fy = Math.min(gh - 1.001, Math.max(0, y / B - 0.5)), x0 = fx | 0, y0 = fy | 0, ax = fx - x0, ay = fy - y0;
+    var x1 = Math.min(gw - 1, x0 + 1), y1 = Math.min(gh - 1, y0 + 1);
+    var b = bg2[y0 * gw + x0] * (1 - ax) * (1 - ay) + bg2[y0 * gw + x1] * ax * (1 - ay) + bg2[y1 * gw + x0] * (1 - ax) * ay + bg2[y1 * gw + x1] * ax * ay;
+    out[y * img.w + x] = Math.min(255, Math.round(img.gray[y * img.w + x] * 255 / b));
+  }
+  return { w: img.w, h: img.h, gray: out };
+}
+function prepPage(canvas) {
+  var img = grayOf(canvas), info = { angle: 0, flattened: false, upscaled: false };
+  var spread = lightingSpread(img);
+  if (spread > 28) { img = flatten(img); info.flattened = true; }
+  var ang = skewAngle(img);
+  if (ang) {
+    info.angle = ang;
+    var src = grayCanvas(img, 1), r = -ang * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    var W = Math.round(Math.abs(img.w * c) + Math.abs(img.h * s)), H = Math.round(Math.abs(img.w * s) + Math.abs(img.h * c));
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H); cx.imageSmoothingQuality = 'high';
+    cx.translate(W / 2, H / 2); cx.rotate(r); cx.drawImage(src, -img.w / 2, -img.h / 2);
+    img = grayOf(cv);
+  }
+  if (!info.flattened && !info.angle) return { canvas: canvas, img: img, info: info };
+  return { canvas: grayCanvas(img, 1), img: img, info: info };
+}
+
+// 2) Field level: a LOW or unreadable OCR value is re-read on its own box, enlarged, with only the characters
+//    that field can hold. Two differently prepared crops must give the same value; otherwise nothing changes.
+var WHITELIST = { HS: '0123456789. ', GW: '0123456789,.', VA: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,. ', IN: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789/-. ', CN: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -', DN: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/ ' };
+function cropCanvas(img, b, scale, mode) {
+  var x0 = Math.max(0, Math.floor(b.x0)), y0 = Math.max(0, Math.floor(b.y0)), x1 = Math.min(img.w, Math.ceil(b.x1)), y1 = Math.min(img.h, Math.ceil(b.y1));
+  var w = x1 - x0, h = y1 - y0; if (w < 4 || h < 4) return null;
+  var g = new Uint8Array(w * h), i, x, y;
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) g[y * w + x] = img.gray[(y0 + y) * img.w + x0 + x];
+  if (mode === 'bin') { var t = otsu(g); for (i = 0; i < g.length; i++) g[i] = g[i] <= t ? 0 : 255; }
+  else if (mode === 'dark') { for (i = 0; i < g.length; i++) g[i] = g[i] < 110 ? 0 : 255; }   // drops light watermark and shading
+  else { var lo = 255, hi = 0; for (i = 0; i < g.length; i++) { if (g[i] < lo) lo = g[i]; if (g[i] > hi) hi = g[i]; } var k = hi > lo ? 255 / (hi - lo) : 1; for (i = 0; i < g.length; i++) g[i] = Math.round((g[i] - lo) * k); }
+  var pad = Math.round(h * 0.6), P = { w: w + 2 * pad, h: h + 2 * pad, gray: new Uint8Array((w + 2 * pad) * (h + 2 * pad)).fill(255) };
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) P.gray[(y + pad) * P.w + x + pad] = g[y * w + x];
+  return grayCanvas(P, scale);
+}
+async function readBox(w, img, b, key, scale, mode) {
+  var cv = cropCanvas(img, b, scale, mode); if (!cv) return null;
+  await w.setParameters({ tessedit_pageseg_mode: '7', tessedit_char_whitelist: WHITELIST[key] || '' });
+  var r = await w.recognize(cv, {}, { blocks: true });
+  var words = R.ocrBlocksToWords(r.data.blocks);
+  if (!words.length) return null;
+  var t = words.map(function (x) { return x.t; }).join(' ').replace(/\s+/g, ' ').trim();
+  if (key === 'VA' || key === 'GW' || key === 'HS') t = t.replace(/(\d)\s+([.,])\s*(\d)/g, '$1$2$3').replace(/(\d[.,])\s+(\d)/g, '$1$2');
+  return { t: t, conf: Math.min.apply(null, words.map(function (x) { return x.conf; })) };
+}
+function isPhoto(p) { return !!(p && p.prep && (p.prep.angle || p.prep.flattened)); }
+var PHOTO_NOTE = '. The page is a photo or a tilted scan (the portal straightened it or evened its lighting), so every value from it needs a second person (GR-C4 3.2)';
+function needsBoxRead(row) {
+  if (!row.vbox || !row.key) return false;
+  if (row.status === 'LOW') return true;
+  return row.status === 'CANNOT DETERMINE' && /OCR could not read it reliably|two OCR passes read different values|does not look like/.test(row.note || '');
+}
+async function refineShipment(rec, say) {
+  var todo = [];
+  DOC_ORDER.forEach(function (d) { var p = rec.docs[d]; if (!p || p.source !== 'ocr' || !p.img) return; rec.rows.forEach(function (r, i) { if (r.document === d && r.raw && needsBoxRead(r.raw)) todo.push({ i: i, r: r, p: p }); }); });
+  if (!todo.length) return;
+  var w = await ocr(), oimg;
+  try {
+    for (var n = 0; n < todo.length; n++) {
+      var t = todo[n], row = t.r, raw = row.raw, vb = raw.vbox, img = t.p.prepImg || (t.p.prepImg = R.prepForOcr(t.p.img));
+      say && say('Re-reading unsure box ' + (n + 1) + ' of ' + todo.length + ' (' + rec.sid + ' ' + row.document + ')…');
+      var h = Math.max(8, vb.y1 - vb.y0), b = { x0: vb.x0 - 0.5 * h, y0: vb.y0 - 0.35 * h, x1: vb.x1 + (raw.vbox.split ? 0.5 * h : 2.5 * h), y1: vb.y1 + 0.35 * h };
+      var k = Math.min(4, Math.max(2, 48 / h));
+      // four differently prepared crops of the same box; at least two must give the same plausible value
+      var reads = [await readBox(w, img, b, raw.key, k, 'bin'), await readBox(w, img, b, raw.key, Math.min(5, k * 1.5), 'bin'), await readBox(w, img, b, raw.key, k, 'dark'), await readBox(w, img, b, raw.key, Math.min(5, k * 1.4), 'gray')];
+      if (raw.vbox.split) reads.forEach(function (x) { if (x && x.t.indexOf(',') > 0) x.t = x.t.slice(0, x.t.indexOf(',')).trim(); });
+      var ok = function (x) { return x && x.t && !R.implausible(raw.key, x.t); };
+      var groups = {}; reads.forEach(function (x) { if (!ok(x)) return; var q = R.squash(x.t); (groups[q] = groups[q] || []).push(x); });
+      var bestQ = Object.keys(groups).sort(function (p, q) { return groups[q].length - groups[p].length || Math.max.apply(null, groups[q].map(function (x) { return x.conf; })) - Math.max.apply(null, groups[p].map(function (x) { return x.conf; })); })[0];
+      var votes = bestQ ? groups[bestQ].slice().sort(function (p, q) { return q.conf - p.conf; }) : [];
+      var rivals = Object.keys(groups).length > 1;
+      var agree = votes.length >= 2, a = votes[0] || null, c = votes[1] || null;
+      var scores = reads.map(function (x) { return x ? Math.round(x.conf) : 0; }).join('/');
+      if (agree) scores = Math.round(a.conf) + ' and ' + Math.round(c.conf);
+      var where = String(row.note || '').split(/[;:]/)[0];
+      if (row.status === 'LOW') {
+        if (agree && !rivals && R.squash(a.t) === R.squash(row.value) && Math.min(a.conf, c.conf) >= 70) {
+          row.status = 'MEDIUM'; row.note = where + '; OCR from an image, LOW on the page read, but the value box re-read on its own gave the same "' + row.value + '" in ' + votes.length + ' of 4 differently prepared reads (best scores ' + scores + '/100), check against the page';
+        } else if (agree && R.squash(a.t) !== R.squash(row.value)) {
+          row.note += '. Box re-read gave "' + a.t + '" instead: a second person decides from the page';
+        }
+      } else if (agree && !rivals && Math.min(a.conf, c.conf) >= 70) {
+        var first = raw.firstValues || [];
+        var strong = (Math.min(a.conf, c.conf) >= 85 || (votes.length >= 3 && Math.min(a.conf, c.conf) >= 75)) && (!first.length || first.some(function (f) { return R.squash(f) === R.squash(a.t); }));
+        row.value = a.t; row.status = strong ? 'MEDIUM' : 'LOW';
+        row.note = where + '; page OCR could not read it, the value box re-read on its own gave "' + a.t + '" in ' + votes.length + ' of 4 differently prepared reads (best scores ' + scores + '/100)' + (strong ? ', check against the page' : '; a second person must re-read the page (GR-C4 3.2)');
+      }
+      if (isPhoto(t.p) && row.status === 'MEDIUM') { row.status = 'LOW'; row.note += PHOTO_NOTE; }
+      row.boxRead = { reads: reads.map(function (x) { return x ? x.t + ' (' + Math.round(x.conf) + ')' : null; }), votes: votes.length, rivals: rivals };
+    }
+  } finally { await w.setParameters({ tessedit_pageseg_mode: '3', tessedit_char_whitelist: '' }); }
+}
+
+// ---------------- v1.4: who fixes a CANNOT DETERMINE ----------------
+// The engine asks an outside party for a legible copy for every CANNOT DETERMINE reading. That is right only when the
+// page itself is unreadable or the value is missing. A LOW reading not yet re-read (§3.2), or a value the portal's OCR
+// could not read on a page a person may read fine, is first a desk step. Statuses and reasons are not changed.
+var PARTY_OF = { BL: 'the carrier', AWB: 'the carrier', INV: 'the shipper', PL: 'the shipper', COO: 'the shipper (certificate issued by the chamber of commerce)', DEC: 'the desk' };
+function cdKind(x) {
+  var note = String(x.note || ''), by = String(x.read_by || '');
+  if (x.clause === '3.2') return 'reread';                                   // LOW, not yet re-read or re-read disagrees
+  if (x.clause === '4.11') return 'missing';                                 // NOT STATED on the document
+  if (/blur|low contrast/i.test(note)) return 'illegible';                   // the page itself looks unreadable
+  if (/OCR|Gate Desk reader \(OCR\)|label for this field not found|does not look like|could not run|could not be checked/i.test(note + ' ' + by)) return 'person';
+  return 'illegible';                                                        // a person or the PDF text could not read it
+}
+function refineFixes(res) {
+  var keep = res.fixes.filter(function (f) { return !f.cdDoc; }).map(function (f) { return Object.assign({}, f, { kind: /^the desk/.test(f.party) ? 'desk' : 'outside' }); });
+  var groups = {}, order = [];
+  res.fields.forEach(function (f) {
+    if (f.result !== CD) return;
+    f.readings.filter(function (x) { return x.state === 'CD'; }).forEach(function (x) {
+      var k = cdKind(x), key = x.doc + '|' + k;
+      if (!groups[key]) { groups[key] = { doc: x.doc, k: k, fields: [] }; order.push(key); }
+      if (groups[key].fields.indexOf(f.short) < 0) groups[key].fields.push(f.short);
+    });
+  });
+  var add = order.map(function (key) {
+    var g = groups[key], d = g.doc, nm = E.DOC_NAMES[d] + ' (' + d + ')', fl = g.fields.join(', '), party = PARTY_OF[d] || 'the shipper';
+    if (g.k === 'reread') return { doc: d, party: 'the desk', kind: 'desk', action: 'Second reader (not the first reader) re-reads ' + fl + ' on the ' + nm + ' from the page and records the value with their name. No request to the ' + party.replace(/^the /, '').replace(/ \(.*\)$/, '') + ' is needed (§3.2, §3.3).' };
+    if (g.k === 'person') return { doc: d, party: 'the desk', kind: 'desk', action: 'A desk member reads ' + fl + ' on the ' + nm + ' from the original page and records it (the portal\'s text recognition could not read it). Only if a person cannot read it either, obtain a legible copy from ' + party + ' (§3.3).' };
+    if (g.k === 'missing') return { doc: d, party: party, kind: d === 'DEC' ? 'desk' : 'outside', action: (d === 'DEC' ? 'Desk to complete ' : 'Ask ' + party + ' to provide ') + fl + ' on the ' + nm + ': the box is empty (NOT STATED) (§4.11).' };
+    return { doc: d, party: party, kind: d === 'DEC' ? 'desk' : 'outside', action: 'Obtain a legible copy of the ' + nm + ' from ' + party + ': ' + fl + ' cannot be read on the page. The gate offers no value (§3.3).' };
+  });
+  res.fixes = add.filter(function (f) { return f.kind === 'desk'; }).concat(keep.filter(function (f) { return f.kind === 'desk'; }), add.filter(function (f) { return f.kind !== 'desk'; }), keep.filter(function (f) { return f.kind !== 'desk'; }));
+  // v1.6: a field held as CANNOT DETERMINE can still show a disagreement that is already certain among the readable documents.
+  // The status does not change (CANNOT DETERMINE comes first in §5); the reason says so and the desk can act on it now.
+  res.fields.forEach(function (f) {
+    if (f.result !== CD) return;
+    var ok = f.readings.filter(function (x) { return x.state === 'OK'; });
+    if (ok.length < 2) return;
+    var sure = false, list = ok.map(function (x) { return x.doc + ' ' + x.raw; }).join(' · ');
+    if (f.clause === '4.6') {
+      // §4.6: every weight must be within 1 % of the PL. No PL weight p fits all when max/1.01 > min/0.99.
+      var nums = ok.map(function (x) { return x.num; }).filter(function (n) { return typeof n === 'number' && isFinite(n); });
+      if (nums.length >= 2) { var lo = Math.max.apply(null, nums) / 1.01, hi = Math.min.apply(null, nums) / 0.99; sure = lo > hi; }
+    } else {
+      var keys = {}; ok.forEach(function (x) { if (x.key != null) keys[x.key] = 1; });
+      sure = Object.keys(keys).length > 1;
+    }
+    if (!sure) return;
+    var extra = f.clause === '4.6'
+      ? ' · Already certain: the readable weights (' + list + ' kg) cannot all be within ±1 % of any packing-list weight, so §4.6 gives MISMATCH whatever the unreadable copy shows'
+      : ' · Already certain: the readable documents disagree (' + list + '), so this field is a MISMATCH (§' + f.clause + ') whatever the unreadable copy shows';
+    f.detail += extra; f.alreadyMismatch = true;
+    res.reasons.forEach(function (r) { if (r.code === 'CD' && r.text.indexOf(f.short + ' CANNOT DETERMINE') === 0) r.text += extra; });
+    res.fixes.unshift({ doc: ok.map(function (x) { return x.doc; }).join('/'), party: 'the desk', kind: 'desk', action: 'Desk compares ' + f.short + ' across the documents now (' + list + '): they cannot all be right. Confirm which is correct before asking anyone for a corrected document (§' + f.clause + ').' });
+  });
+  return res;
+}
+
+// ---------------- rules ----------------
+function keyOf(r) { return r.document + '|' + r.field; }
+function effectiveRows(rec) {
+  var map = {};
+  rec.rows.forEach(function (r) { map[keyOf(r)] = Object.assign({}, r); });
+  Object.keys(rec.overrides).forEach(function (k) { var o = rec.overrides[k]; if (map[k]) Object.assign(map[k], o); });
+  (rec.pasted || []).forEach(function (p) { var k = keyOf(p); map[k] = Object.assign({}, map[k] || {}, p, { pasted: true }); });
+  return Object.keys(map).map(function (k) { return map[k]; });
+}
+function presentDocs(rec) { return DOC_ORDER.filter(function (d) { return rec.docs[d]; }); }
+function evaluate(rec) {
+  var rows = effectiveRows(rec);
+  var info = { mode: rec.mode, desk_job_ref: rec.desk_job_ref, loaded_at: rec.loaded_at, documents_expected: rec.expected };
+  rec.result = refineFixes(E.runShipment(rec.sid, info, rows, presentDocs(rec)));
+  rec.effRows = rows;
+  render(rec);
+}
+function persist(rec) {
+  var res = rec.result;
+  saveRecord({ _id: rec._id, sid: rec.sid, ts: rec.ts, when: rec.when, mode: rec.mode, known: rec.known, notPackWhy: rec.notPackWhy || '', loadedSrc: rec.loadedSrc || '', deskJobSrc: rec.deskJobSrc || '', desk_job_ref: rec.desk_job_ref, loaded_at: rec.loaded_at,
+    expected: rec.expected, present: presentDocs(rec), files: presentDocs(rec).map(function (d) { return d + ': ' + (rec.docs[d].file || ''); }),
+    rows: rec.rows.map(function (r) { var c = Object.assign({}, r); delete c.box; delete c.raw; return c; }), overrides: rec.overrides, pasted: rec.pasted, info: rec.info,
+    broker: rec.broker, preparedBy: rec.preparedBy, checkedBy: rec.checkedBy, statusCode: res.statusCode, status: res.status });
+}
+
+// ---------------- parties & facts ----------------
+function okVal(rec, doc, field) {
+  var r = rec.effRows.filter(function (x) { return x.document === doc && x.field === field; })[0];
+  if (!r || !r.value || r.value === CD || r.value === 'NOT STATED') return null;
+  return r.value;
+}
+function pick(rec, field, docs) {
+  for (var i = 0; i < docs.length; i++) { var v = okVal(rec, docs[i], field); if (v) return { v: v, src: docs[i] }; }
+  return null;
+}
+function infoPick(rec, key, docs) {
+  for (var i = 0; i < docs.length; i++) { var I = rec.info[docs[i]]; if (I && I[key]) return { v: I[key], src: docs[i] }; }
+  return null;
+}
+function partiesHtml(rec) {
+  var T = rec.mode === 'AIR' ? 'AWB' : 'BL', all = ['DEC', T, 'INV', 'PL', 'COO'];
+  var F = R.F, rowsOut = [];
+  function line(k, x, extra) { rowsOut.push('<div class="k">' + esc(k) + '</div><div class="v">' + (x ? esc(x.v) + '<small>as printed on the ' + esc(x.src) + (extra ? ' · ' + esc(extra) : '') + '</small>' : '<span class="muted">NOT STATED</span>') + '</div>'); }
+  function sec(t) { rowsOut.push('<div class="sec">' + esc(t) + '</div>'); }
+  sec('Parties');
+  var sh = pick(rec, F.SH, all), sha = infoPick(rec, 'shipperAddr', all);
+  line('Shipper (exporter)', sh, sha ? sha.v : '');
+  var co = pick(rec, F.CO, all), coa = infoPick(rec, 'consigneeAddr', all);
+  line('Consignee (importer)', co, coa ? coa.v : '');
+  var nt = infoPick(rec, 'notify', [T]) || infoPick(rec, 'handling', [T]); if (nt) nt = { v: nt.v.replace(/^notify:\s*/i, ''), src: nt.src };
+  line('Notify party', nt);
+  line('Carrier', infoPick(rec, 'carrier', [T]) || infoPick(rec, 'issuer', [T]));
+  line('Certificate issued by', infoPick(rec, 'issuedBy', ['COO']));
+  line('Declaration prepared by', infoPick(rec, 'preparedBy', ['DEC']));
+  rowsOut.push('<div class="k">Customs broker</div><div class="v"><input type="text" id="brokerIn" value="' + esc(rec.broker) + '" placeholder="Broker assigned (not printed on the documents)" style="width:100%"><small>The documents name a licensed customs broker as reviewer but give no name. Type the broker this file goes to; it is saved with the check.</small></div>');
+  sec('Shipment');
+  line('Desk job reference', rec.known ? { v: rec.desk_job_ref, src: 'shipment index' } : (rec.deskJobSrc ? { v: rec.desk_job_ref, src: rec.deskJobSrc } : null));
+  line(rec.mode === 'AIR' ? 'Air waybill no.' : 'B/L no.', infoPick(rec, 'carrierDocNo', [T]) || infoPick(rec, 'tdoc', ['DEC']));
+  line(rec.mode === 'AIR' ? 'Flight / date' : 'Vessel / voyage', infoPick(rec, rec.mode === 'AIR' ? 'flight' : 'vessel', [T]));
+  line(rec.mode === 'AIR' ? 'Airport of departure' : 'Port of loading', infoPick(rec, rec.mode === 'AIR' ? 'aod' : 'pol', [T]));
+  line(rec.mode === 'AIR' ? 'Airport of destination' : 'Port of discharge', infoPick(rec, rec.mode === 'AIR' ? 'aoa' : 'pod', [T]));
+  if (rec.mode !== 'AIR') line('Container no.', pick(rec, F.CN, ['DEC', T, 'PL']));
+  if (rec.mode !== 'AIR' && rec.docs[T]) {
+    var seal = infoPick(rec, 'seal', [T]);
+    if (seal) line('Seal no.', seal);
+    else rowsOut.push('<div class="k">Seal no.</div><div class="v"><span class="muted">NOT STATED</span><small>' + ((rec.info[T] || {}).sealEmpty ? 'the seal box on the ' + T + ' is empty' : 'not found on the ' + T) + ' · not a GR-C4 gate field, shown for the file</small></div>');
+  }
+  line('Invoice no.', pick(rec, F.IN, ['INV', 'DEC', 'PL', 'COO']), (infoPick(rec, 'docDate', ['INV']) || {}).v ? 'dated ' + infoPick(rec, 'docDate', ['INV']).v : '');
+  line('Terms of delivery', infoPick(rec, 'terms', ['INV', 'DEC']));
+  line('Declaration number', pick(rec, F.DN, ['DEC']));
+  sec('Goods (as declared, not judged)');
+  line('Goods', pick(rec, F.GD, ['DEC', 'INV', T]));
+  line('HS code on the DEC', pick(rec, F.HS, ['DEC']));
+  line('Packages', pick(rec, F.PK, ['DEC', 'PL', 'INV', T]));
+  line('Gross weight, kg (packing list)', pick(rec, F.GW, ['PL']));
+  line('Invoice value', pick(rec, F.VA, ['INV', 'DEC']));
+  line('Country of origin', pick(rec, F.OR, ['DEC', 'INV', 'COO']));
+  return '<div class="kv">' + rowsOut.join('') + '</div>';
+}
+
+// ---------------- comments per field ----------------
+function fieldComment(f) {
+  if (f.result === 'AGREE') return 'Agrees on ' + f.readings.length + ' document' + (f.readings.length > 1 ? 's' : '') + ' under §' + f.clause + (f.clause === '4.6' ? ' (' + f.detail + ')' : '') + '.';
+  if (f.result === 'PRESENT') return 'Declaration number present and readable (§4.10).';
+  if (f.result === 'BLANK') return 'Declaration-number box is blank: HOLD — NO DECLARATION NUMBER (§4.10). The desk completes it.';
+  if (f.result === 'MISMATCH') return 'Does not agree (§' + f.clause + '): ' + f.detail + '.';
+  return 'CANNOT DETERMINE: ' + f.detail + '. No value is offered (§3.3, §4.11).';
+}
+function resultClass(r) { return r === CD ? 'r-CANNOT' : 'r-' + r; }
+function evClass(st) { return st === CD ? 'ev-CD' : 'ev-' + st; }
+
+// ---------------- render ----------------
+function renderEmpty() {
+  $('result').innerHTML = '<div class="empty-main">' +
+    '<section class="panel step"><b>1 · Drop the documents</b><span class="muted small">BL or AWB, invoice, packing list, certificate of origin and draft declaration. PDFs are read from their text; images by text recognition in this browser.</span></section>' +
+    '<section class="panel step"><b>2 · Read the status</b><span class="muted small">Every field is compared across the documents with the GR-C4 rules. Anything unreadable is CANNOT DETERMINE, never guessed. Missing readings can be pasted from the Claude Project.</span></section>' +
+    '<section class="panel step"><b>3 · Export to Excel</b><span class="muted small">One row per field with a comment, a status sheet with reasons and fixes, and the hand-off note. Paste it into your database or send it to the forwarder.</span></section></div>';
+}
+function render(rec) {
+  var res = rec.result, code = res.statusCode, present = presentDocs(rec);
+  var counts = { HIGH: 0, MEDIUM: 0, LOW: 0, CD: 0 };
+  rec.effRows.forEach(function (r) { if (rec.expected.indexOf(r.document) < 0) return; var st = (r.status === CD || r.value === CD) ? 'CD' : r.status; if (counts[st] != null) counts[st]++; });
+  var compared = res.fields.filter(function (f) { return f.clause !== '4.10'; });
+  var agree = compared.filter(function (f) { return f.result === 'AGREE'; }).length;
+  var holdFields = res.fields.filter(function (f) { return f.result !== 'AGREE' && f.result !== 'PRESENT'; }).length;
+  var docsStrip = rec.expected.map(function (d) { return '<span class="doc-chip ' + (present.indexOf(d) >= 0 ? 'ok' : 'miss') + '" title="' + esc(E.DOC_NAMES[d]) + '">' + d + '</span>'; }).join('') +
+    present.filter(function (d) { return rec.expected.indexOf(d) < 0; }).map(function (d) { return '<span class="doc-chip extra" title="Uploaded but not required for this shipment">' + d + ' (not required)</span>'; }).join('');
+  var h = [];
+  h.push('<section class="hero s-' + code + '"><div>' +
+    '<div class="eyebrow">Shipment ' + esc(rec.sid) + ' · ' + esc(rec.mode) + ' · checked ' + esc(rec.when) + '</div>' +
+    '<div class="status">' + esc(res.status) + '</div>' +
+    '<div class="meta"><span>Desk job <b class="mono">' + esc(rec.desk_job_ref) + '</b></span><span>Loaded at <b>' + esc(rec.loaded_at) + '</b></span><span>Declaration no. <b class="mono">' + esc(res.decNumber || (res.fields[10].result === 'BLANK' ? 'NOT STATED' : CD)) + '</b></span></div>' +
+    '<div class="docs-strip">' + docsStrip + '</div>' +
+    (rec.known ? '' : '<p class="small muted" style="margin:8px 0 0">Shipment not in the pack index' + (rec.notPackWhy ? ' (' + esc(rec.notPackWhy) + ')' : '') + '. Mode and loading place are taken from its own documents' + (rec.loadedSrc ? ' (' + esc(rec.loadedSrc) + ')' : '') + '; required documents assumed to be ' + esc(rec.expected.join(', ')) + '.</p>') +
+    (rec.dup && rec.dup.length ? '<p class="small" style="margin:8px 0 0;color:var(--cd)">Second copy ignored: ' + esc(rec.dup.join(', ')) + '. Only one of each document is read.</p>' : '') +
+    '</div><div class="kpis">' +
+    '<div class="kpi"><div class="n">' + agree + '/' + compared.length + '</div><div class="l">fields agree</div></div>' +
+    '<div class="kpi"><div class="n">' + res.reasons.length + '</div><div class="l">reasons</div></div>' +
+    '<div class="kpi"><div class="n">' + present.length + '/' + rec.expected.length + '</div><div class="l">documents</div></div>' +
+    '<div class="kpi"><div class="n" style="color:var(--hi)">' + counts.HIGH + '</div><div class="l">HIGH</div></div>' +
+    '<div class="kpi"><div class="n" style="color:var(--med)">' + (counts.MEDIUM + counts.LOW) + '</div><div class="l">MED / LOW</div></div>' +
+    '<div class="kpi"><div class="n" style="color:var(--hold)">' + counts.CD + '</div><div class="l">cannot read</div></div>' +
+    '</div></section>');
+
+  // actions
+  h.push('<section class="panel"><div class="ph"><h2>Export</h2><span class="muted small">DRAFT — for approval. Gate-record layout: READINGS, FIELD_RESULTS, STATUS, ' + (code === 'PASS' ? 'HANDOFF' : 'FIX_LIST') + ', PARTIES.</span><div class="sp"></div>' +
+    '<button class="btn" type="button" id="copyTsv">Copy field results</button>' + askHtml(rec) + '<button class="btn" type="button" data-word="' + esc(rec._id) + '">Word report</button><button class="btn primary" type="button" id="xlsxBtn">Export Excel</button></div></section>');
+
+  // reasons
+  h.push('<section class="panel"><div class="ph"><h2>Every reason</h2><div class="sp"></div><span class="muted small">' + (res.reasons.length ? res.reasons.length + ' found' : 'none') + '</span></div>' +
+    (res.reasons.length ? '<ul class="reasons">' + res.reasons.map(function (r) {
+      return '<li><span class="pill s-' + esc(r.code) + '">' + esc(shortStatus(r.code)) + '</span><span>' + esc(r.text) + '</span><span class="clause">§' + esc(r.clause) + '</span></li>';
+    }).join('') + '</ul>' : '<div class="pb">Every required document is present, every field was read and agrees, and the declaration number is present and readable.</div>') + '</section>');
+
+  // cols: fixes/handoff + parties
+  var left;
+  if (code === 'PASS') {
+    left = '<section class="panel"><div class="ph"><h2>Broker hand-off note</h2><div class="sp"></div><span class="tag draft">Draft — for approval</span></div><div class="pb note">' +
+      '<div class="intake-row" style="margin:0 0 12px"><label>Prepared by <input type="text" id="prepIn" value="' + esc(rec.preparedBy) + '" size="14"></label><label>Checked by (second member) <input type="text" id="chkIn" value="' + esc(rec.checkedBy) + '" size="14"></label></div>' +
+      mdToHtml(E.handoff(res, rec.preparedBy, rec.checkedBy, today())) + '</div></section>';
+  } else {
+    left = '<section class="panel"><div class="ph"><h2>Fix list — what to obtain, from whom</h2></div>' +
+      res.fixes.map(function (f) { return '<div class="fix"><span class="party">' + esc(partyShort(f.party)) + '</span><span>' + esc(f.action) + '</span></div>'; }).join('') +
+      '<div class="pb small muted">Hand-off note: NOT APPLICABLE until the shipment passes (§6). <label style="display:inline-flex;gap:6px;align-items:center;margin-left:8px">Checked by <input type="text" id="chkIn" value="' + esc(rec.checkedBy) + '" size="14"></label></div></section>';
+  }
+  h.push('<div class="cols">' + left + '<section class="panel"><div class="ph"><h2>Parties and shipment facts</h2></div><div class="pb">' + partiesHtml(rec) + '</div></section></div>');
+
+  // field table
+  h.push('<section class="panel"><div class="ph"><h2>Field by field</h2><div class="sp"></div><span class="muted small">Values exactly as read; red marks the document that disagrees</span></div><div class="tbl-wrap"><table><thead><tr><th>Field</th><th>Readings (document · value · evidence)</th><th>Result</th><th>Rule</th><th>Comment</th></tr></thead><tbody>' +
+    res.fields.map(function (f) {
+      var rd = f.readings.map(function (x) {
+        var st = x.state === 'CD' ? CD : (x.state === 'BLANK' ? 'HIGH' : (x.eff_status || x.status));
+        var v = x.state === 'CD' && (!x.raw || x.raw === CD) ? CD : (x.raw || 'NOT STATED');
+        return '<span class="one' + (x.outlier ? ' out' : '') + '"><span class="d">' + esc(x.doc) + '</span><span class="val">' + esc(v) + '</span><span class="ev ' + evClass(st) + '">' + esc(st === CD ? 'CD' : st) + '</span></span>';
+      }).join('');
+      return '<tr><td><b>' + esc(f.short) + '</b></td><td><div class="rd">' + (rd || '<span class="muted">no document carries it</span>') + '</div></td><td><span class="pill ' + resultClass(f.result) + '">' + esc(f.result) + '</span></td><td class="clause">§' + esc(f.clause) + '</td><td class="cmt">' + esc(fieldComment(f)) + '</td></tr>';
+    }).join('') + '</tbody></table></div></section>');
+
+  // attention
+  var att = rec.effRows.filter(function (r) { return rec.expected.indexOf(r.document) >= 0 && (r.value === CD || r.status === CD || (r.status === 'LOW' && !r.second_value)); });
+  h.push('<section class="panel"><div class="ph"><h2>Readings that need a person</h2><div class="sp"></div><span class="muted small">' + (att.length ? att.length + ' reading' + (att.length > 1 ? 's' : '') : 'none') + '</span></div>' +
+    (att.length ? att.map(function (r, i) { return attHtml(rec, r, i); }).join('') : '<div class="pb small muted">Every reading has a value or a NOT STATED. You can still correct any reading by pasting rows below.</div>') +
+    '<div class="pb" style="border-top:1px solid var(--line)"><details' + (rec.pasted.length ? ' open' : '') + '><summary>Paste readings from the Claude Project (CSV rows)</summary>' +
+    '<p class="small muted">Same columns as the gate record READINGS sheet: shipment_id, document, field, value_as_read, evidence_status, evidence_note, read_by, second_reader_value, second_reader_status, second_reader. A pasted row replaces the portal\'s reading of that field on that document.</p>' +
+    '<textarea id="pasteIn" rows="5" placeholder="' + esc(rec.sid) + ',INV,Invoice value and currency,USD 17,400.00,HIGH,Total invoice value box,Member 3,,,"></textarea>' +
+    '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="pasteBtn">Apply pasted rows</button>' + (rec.pasted.length ? '<button class="btn" type="button" id="unpasteBtn">Remove ' + rec.pasted.length + ' pasted row' + (rec.pasted.length > 1 ? 's' : '') + '</button>' : '') + '<button class="btn" type="button" id="delBtn" style="margin-left:auto">Remove this check from the list</button></div></details></div></section>');
+
+  $('result').innerHTML = h.join('');
+  wire(rec, att);
+}
+function partyShort(p) { return /carrier/.test(p) ? 'Carrier' : /shipper/.test(p) ? 'Shipper' : /desk/.test(p) ? 'Desk' : p; }
+function attHtml(rec, r, i) {
+  var p = rec.docs[r.document], low = r.status === 'LOW' && r.value !== CD;
+  var crop = (p && p.canvas && r.box) ? '<canvas class="crop" data-crop="' + i + '"></canvas>' : '<div class="small muted">' + (p && p.canvas ? 'Field label not found on the page; read it from the original.' : 'Page image not kept for saved checks; read it from the original.') + '</div>';
+  var head = '<div style="font-weight:700">' + esc(r.document) + ' · ' + esc(r.field) + '</div><div class="small muted" style="margin:2px 0 8px">' + esc(r.note) + '</div>';
+  var form = low
+    ? '<div class="f"><span class="small">First reading <b class="mono">' + esc(r.value) + '</b> <span class="ev ev-LOW">LOW</span></span>' +
+      '<label>Second reader: type what you see<input type="text" data-k="sv" data-i="' + i + '"></label><label>Second reader name<input type="text" data-k="sr" data-i="' + i + '" value="' + esc(me()) + '"></label><button class="btn primary" type="button" data-apply="' + i + '">Record re-read</button></div>'
+    : '<div class="f"><label>Value exactly as printed<input type="text" data-k="v" data-i="' + i + '" placeholder="or CANNOT DETERMINE / NOT STATED"></label>' +
+      '<label>Evidence<select data-k="s" data-i="' + i + '"><option>HIGH</option><option selected>MEDIUM</option><option>LOW</option><option>CANNOT DETERMINE</option></select></label>' +
+      '<label>Read by<input type="text" data-k="rb" data-i="' + i + '" value="' + esc(me()) + '"></label><button class="btn primary" type="button" data-apply="' + i + '">Record reading</button></div>';
+  return '<div class="att"><div>' + crop + '</div><div>' + head + form + '</div></div>';
+}
+function drawCrops(rec, att) {
+  document.querySelectorAll('canvas[data-crop]').forEach(function (c) {
+    var r = att[+c.getAttribute('data-crop')], p = rec.docs[r.document], b = r.box, W = p.canvas.width;
+    var x0 = Math.max(0, b.x0 - 12), y0 = Math.max(0, b.y0 - 10), x1 = Math.min(W, Math.max(b.x1 + 40, b.x0 + 0.42 * W)), y1 = Math.min(p.canvas.height, b.y1 + 22);
+    var w = x1 - x0, h = y1 - y0, k = Math.min(1, 560 / w);
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(p.canvas, x0, y0, w, h, 0, 0, c.width, c.height);
+  });
+}
+function wire(rec, att) {
+  drawCrops(rec, att);
+  var b = $('brokerIn'); if (b) b.addEventListener('change', function () { rec.broker = b.value.trim(); persist(rec); });
+  var pi = $('prepIn'); if (pi) pi.addEventListener('change', function () { rec.preparedBy = pi.value.trim(); persist(rec); evaluate(rec); });
+  var ci = $('chkIn'); if (ci) ci.addEventListener('change', function () { rec.checkedBy = ci.value.trim(); persist(rec); evaluate(rec); });
+  document.querySelectorAll('[data-apply]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var i = btn.getAttribute('data-apply'), r = att[+i], k = keyOf(r);
+      function val(n) { var el = document.querySelector('[data-k="' + n + '"][data-i="' + i + '"]'); return el ? el.value.trim() : ''; }
+      if (r.status === 'LOW' && r.value !== CD) {
+        var sv = val('sv'); if (!sv) { toast('Type the value you see on the page.'); return; }
+        rec.overrides[k] = Object.assign({}, rec.overrides[k] || {}, { second_value: sv, second_status: sv === r.value ? 'MEDIUM' : CD, second_reader: val('sr') || 'second reader' });
+      } else {
+        var v = val('v'); if (!v) { toast('Type the value, or CANNOT DETERMINE.'); return; }
+        var s = val('s'); if (/^cannot determine$/i.test(v)) { v = CD; s = CD; } if (/^not stated$/i.test(v)) { v = 'NOT STATED'; s = 'HIGH'; }
+        rec.overrides[k] = { value: v, status: s, note: 'Read by a person from the original page' + (s === 'LOW' ? '; needs a second reader (GR-C4 3.2)' : ''), read_by: val('rb') || 'desk member', second_value: '', second_status: '', second_reader: '' };
+      }
+      evaluate(rec); persist(rec); toast('Reading recorded. Status recalculated.');
+    });
+  });
+  var pb = $('pasteBtn'); if (pb) pb.addEventListener('click', function () {
+    var rows = E.parseCSV($('pasteIn').value).filter(function (r) { return r.document && r.field; });
+    var bad = rows.filter(function (r) { return E.FIELDS.every(function (F) { return F.name !== r.field; }) || DOC_ORDER.indexOf(r.document) < 0; });
+    rows = rows.filter(function (r) { return bad.indexOf(r) < 0; }).map(function (r) { r.shipment_id = rec.sid; return r; });
+    if (!rows.length) { toast(bad.length ? 'No row matched a GR-C4 field name and document code.' : 'Nothing to apply.'); return; }
+    rec.pasted = rec.pasted.filter(function (p) { return !rows.some(function (r) { return keyOf(r) === keyOf(p); }); }).concat(rows);
+    evaluate(rec); persist(rec); toast(rows.length + ' row' + (rows.length > 1 ? 's' : '') + ' applied' + (bad.length ? ', ' + bad.length + ' skipped (unknown field or document)' : '') + '.');
+  });
+  var up = $('unpasteBtn'); if (up) up.addEventListener('click', function () { rec.pasted = []; evaluate(rec); persist(rec); });
+  var del = $('delBtn'); if (del) del.addEventListener('click', function () {
+    if (del.getAttribute('data-sure')) { delete S.ships[rec._id]; deleteRecord(rec._id); return; }
+    del.setAttribute('data-sure', '1'); del.textContent = 'Click again to remove'; setTimeout(function () { if (del.isConnected) { del.removeAttribute('data-sure'); del.textContent = 'Remove this check from the list'; } }, 4000);
+  });
+  $('xlsxBtn').addEventListener('click', function () { exportXlsx([rec], 'C4_GATE_' + rec.sid + '_' + today() + '.xlsx'); });
+  $('copyTsv').addEventListener('click', function () {
+    var t = sheetsFor([rec]).FIELD_RESULTS.map(function (r) { return r.map(function (c) { return String(c).replace(/[\t\n]+/g, ' '); }).join('\t'); }).join('\n');
+    copyText(t, 'Field results copied. Paste them into your sheet or database.');
+  });
+}
+function copyText(t, ok) {
+  try { navigator.clipboard.writeText(t).then(function () { toast(ok); }, function () { fallbackCopy(t); }); } catch (e) { fallbackCopy(t); }
+}
+function fallbackCopy(t) {
+  var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.top = '-1000px'; document.body.appendChild(ta); ta.select();
+  var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); toast(ok ? 'Copied.' : 'Copy is blocked here. Use Export Excel instead.');
+}
+function mdToHtml(md) {
+  var out = [], inT = false;
+  md.split('\n').forEach(function (l) {
+    var inl = function (s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); };
+    if (/^\|/.test(l)) {
+      if (/^\|---/.test(l)) return;
+      var cells = l.replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); });
+      if (!inT) { out.push('<div class="tbl-wrap"><table>'); inT = true; if (cells[0] === 'Item') return; }
+      out.push('<tr><td>' + inl(cells[0]) + '</td><td>' + inl(cells[1] || '') + '</td></tr>'); return;
+    }
+    if (inT) { out.push('</table></div>'); inT = false; }
+    if (/^# /.test(l)) out.push('<h3>' + inl(l.slice(2)) + '</h3>');
+    else if (/^\*\*.*\*\*$/.test(l)) out.push('<p class="lead">' + inl(l.replace(/^\*\*|\*\*$/g, '')) + '</p>');
+    else if (/^\*.*\*$/.test(l)) out.push('<em>' + esc(l.replace(/^\*|\*$/g, '')) + '</em>');
+    else if (l.trim()) out.push('<p>' + inl(l) + '</p>');
+  });
+  if (inT) out.push('</table></div>');
+  return out.join('');
+}
+
+// ---------------- Excel ----------------
+function ensureEval(rec) { if (!rec.result) { var rows = effectiveRows(rec); rec.effRows = rows; rec.result = refineFixes(E.runShipment(rec.sid, { mode: rec.mode, desk_job_ref: rec.desk_job_ref, loaded_at: rec.loaded_at, documents_expected: rec.expected }, rows, presentDocs(rec))); } return rec; }
+function sheetsFor(recs) {
+  var READ = [['shipment_id', 'document', 'field', 'value_as_read', 'evidence_status', 'evidence_note', 'read_by', 'second_reader_value', 'second_reader_status', 'second_reader', 'comment']];
+  var FR = [['shipment_id', 'field', 'result', 'documents_and_values_that_disagree', 'rule_clause', 'comment']];
+  var ST = [['shipment_id', 'gate_status', 'all_reasons', 'what_must_be_obtained_and_from_whom', 'checked_by', 'mode', 'desk_job_ref', 'documents_expected', 'documents_present', 'customs_broker', 'checked_on', 'checked_with']];
+  var FX = [['shipment_id', 'document', 'from_whom', 'action', 'owner', 'done']];
+  var HO = [['shipment_id', 'item', 'entry']];
+  var PA = [['shipment_id', 'item', 'value_as_printed', 'source_document']];
+  recs.forEach(function (rec) {
+    ensureEval(rec); var res = rec.result, sid = rec.sid;
+    rec.effRows.filter(function (r) { return rec.expected.indexOf(r.document) >= 0; }).sort(function (a, b) { return DOC_ORDER.indexOf(a.document) - DOC_ORDER.indexOf(b.document) || fIdx(a.field) - fIdx(b.field); }).forEach(function (r) {
+      var f = res.fields.filter(function (x) { return x.field === r.field; })[0];
+      READ.push([sid, r.document, r.field, r.value, r.status, r.note, r.read_by, r.second_value || '', r.second_status || '', r.second_reader || '', (r.pasted ? 'Pasted reading. ' : '') + (f ? 'Field result: ' + f.result + ' (§' + f.clause + ')' : '')]);
+    });
+    res.fields.forEach(function (f) {
+      var dis = f.result === 'MISMATCH' ? f.readings.map(function (x) { return x.doc + ': ' + x.raw; }).join('; ') : (f.result === CD ? f.readings.filter(function (x) { return x.state === 'CD'; }).map(function (x) { return x.doc + ': ' + CD; }).join('; ') : '');
+      FR.push([sid, f.field, f.result, dis, '§' + f.clause, fieldComment(f)]);
+    });
+    ST.push([sid, res.status, res.reasons.map(function (r) { return r.text + ' (§' + r.clause + ')'; }).join(' | ') || 'None', res.statusCode === 'PASS' ? 'NOT APPLICABLE' : res.fixes.map(function (f) { return f.action; }).join(' | '),
+      rec.checkedBy || '', rec.mode, rec.desk_job_ref, rec.expected.join('; '), presentDocs(rec).join('; '), rec.broker || 'NOT STATED', today(), VERSION]);
+    if (res.statusCode === 'PASS') {
+      E.handoff(res, rec.preparedBy, rec.checkedBy, today()).split('\n').forEach(function (l) {
+        if (/^\|/.test(l) && !/^\|---/.test(l) && !/^\| Item/.test(l)) { var c = l.replace(/^\||\|$/g, '').split('|').map(function (x) { return x.trim().replace(/\*\*/g, ''); }); HO.push([sid, c[0], c[1]]); }
+      });
+      HO.push([sid, 'Heading', "For the broker's review — the gate does not clear goods."]);
+      HO.push([sid, 'Customs broker', rec.broker || 'NOT STATED']);
+      HO.push([sid, 'Draft', 'DRAFT — for approval']);
+    } else {
+      res.fixes.forEach(function (f) { FX.push([sid, f.doc, f.party, f.action, '', '']); });
+      HO.push([sid, 'Hand-off note', 'NOT APPLICABLE — shipment is on HOLD (§6)']);
+    }
+    var tmp = document.createElement('div'); tmp.innerHTML = partiesHtml(rec);
+    var ks = tmp.querySelectorAll('.k');
+    ks.forEach(function (k) {
+      var v = k.nextElementSibling; if (!v) return;
+      var inp = v.querySelector('input'); var small = v.querySelector('small');
+      var val = inp ? (rec.broker || 'NOT STATED') : v.childNodes[0] ? v.childNodes[0].textContent : '';
+      var src = inp ? 'typed at the desk' : (small ? small.textContent.replace(/^as printed on the /, '') : '');
+      PA.push([sid, k.textContent, val || 'NOT STATED', src]);
+    });
+  });
+  var README = [['C4-A Customs Document Gate — gate record export'], ['DRAFT — for approval'], ["For the broker's review — the gate does not clear goods. It checks that the documents agree; classification, value, origin and filing are decided by the licensed broker and the customs authority."],
+    ['Rules: GR-C4 V1.1. Evidence statuses: Week 4 (HIGH · MEDIUM · LOW · CANNOT DETERMINE). Unreadable values are CANNOT DETERMINE; empty boxes are NOT STATED.'],
+    ['Sheets: STATUS (one row per shipment, every reason, what to obtain and from whom) · FIELD_RESULTS (one row per field, with a comment) · READINGS (one row per field per document, starter layout + comment) · FIX_LIST · HANDOFF · PARTIES.'],
+    ['Exported ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC with ' + VERSION + '. Shipments: ' + recs.map(function (r) { return r.sid; }).join(', ')],
+    ['SYNTHETIC — for teaching. Every company, person, number and document is fictional.']];
+  return { README: README, STATUS: ST, FIELD_RESULTS: FR, READINGS: READ, FIX_LIST: FX, HANDOFF: HO, PARTIES: PA };
+}
+function fIdx(name) { for (var i = 0; i < E.FIELDS.length; i++) if (E.FIELDS[i].name === name) return i; return 99; }
+async function exportXlsx(recs, filename) {
+  if (!window.XLSX) { toast('The Excel writer did not load. Check the connection and reload.'); return; }
+  var sh = sheetsFor(recs), wb = XLSX.utils.book_new();
+  var widths = { README: [120], STATUS: [10, 34, 70, 70, 16, 6, 14, 22, 22, 20, 12, 22], FIELD_RESULTS: [10, 32, 18, 50, 8, 70], READINGS: [10, 8, 32, 36, 16, 60, 26, 18, 16, 16, 40], FIX_LIST: [10, 8, 34, 90, 14, 8], HANDOFF: [10, 50, 80], PARTIES: [10, 30, 50, 24] };
+  Object.keys(sh).forEach(function (n) {
+    var ws = XLSX.utils.aoa_to_sheet(sh[n]);
+    ws['!cols'] = (widths[n] || []).map(function (w) { return { wch: w }; });
+    if (n !== 'README') ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(0, sh[n].length - 1), c: sh[n][0].length - 1 } }) };
+    XLSX.utils.book_append_sheet(wb, ws, n);
+  });
+  var buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  await deliver(blob, filename, 'Workbook saved.', sh);
+}
+$('exportAll').addEventListener('click', function () {
+  if (!S.history.length) { toast('Check a shipment first.'); return; }
+  var recs = S.history.map(function (r) { return S.ships[r._id] || fromRecord(r); });
+  exportXlsx(recs, 'C4_GATE_RECORD_ALL_' + today() + '.xlsx');
+});
+
+
+// ---------------- v1.2: Read & status board (all shipments, one page) ----------------
+// Uses only what the check already produced: the readings (rec.effRows) and the engine result (E.runShipment).
+var VIEW = 'check';
+var PACK_IDS = ['S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08'];
+function setView(v) {
+  VIEW = v;
+  $('viewCheck').hidden = v !== 'check'; $('viewBoard').hidden = v !== 'board';
+  $('tabCheck').setAttribute('aria-selected', String(v === 'check')); $('tabBoard').setAttribute('aria-selected', String(v === 'board'));
+  if (v === 'board') renderBoard();
+}
+['tabCheck', 'tabBoard'].forEach(function (id) { $(id).addEventListener('click', function () { setView($(id).getAttribute('data-view')); window.scrollTo({ top: 0 }); }); });
+function latestFor(sid) {
+  var r = S.history.filter(function (x) { return x.sid === sid; }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); })[0];
+  if (!r) return null;
+  if (!S.ships[r._id]) S.ships[r._id] = fromRecord(r);
+  return ensureEval(S.ships[r._id]);
+}
+function evCounts(rec) {
+  var c = { HIGH: 0, MEDIUM: 0, LOW: 0, CD: 0 };
+  rec.effRows.forEach(function (r) { if (rec.expected.indexOf(r.document) < 0) return; var st = (r.status === CD || r.value === CD) ? 'CD' : r.status; if (c[st] != null) c[st]++; });
+  return c;
+}
+function countChips(c) {
+  return '<span class="ev ev-HIGH">' + c.HIGH + ' HIGH</span>' + (c.MEDIUM ? '<span class="ev ev-MEDIUM">' + c.MEDIUM + ' MED</span>' : '') + (c.LOW ? '<span class="ev ev-LOW">' + c.LOW + ' LOW</span>' : '') + (c.CD ? '<span class="ev ev-CD">' + c.CD + ' CD</span>' : '');
+}
+function boardCard(sid, rec) {
+  var ix = INDEX[sid];
+  if (!rec) return '<div class="bcard none"><button type="button" class="bmain" data-go="' + esc(sid) + '"><span class="top-l"><span class="sid">' + esc(sid) + '</span><span class="small">' + esc(ix ? ix.mode : '') + '</span></span><span class="st">Not checked yet</span><span class="small">Drop its documents in Check a shipment.</span></button></div>';
+  var res = rec.result, n = res.reasons.length, read = rec.effRows.filter(function (r) { return rec.expected.indexOf(r.document) >= 0; }).length;
+  return '<div class="bcard s-' + esc(res.statusCode) + '"><button type="button" class="bmain" data-go="' + esc(sid) + '"><span class="top-l"><span class="sid">' + esc(sid) + '</span><span class="small muted">' + esc(rec.mode) + ' · ' + presentDocs(rec).length + '/' + rec.expected.length + ' docs</span></span>' +
+    '<span class="st">' + esc(res.status) + '</span>' +
+    '<span class="small muted">' + read + ' readings · ' + (n ? n + ' reason' + (n > 1 ? 's' : '') : 'no reasons') + '</span><span class="cnt">' + countChips(evCounts(rec)) + '</span></button>' +
+    '<div class="bact"><button type="button" class="btn" data-word="' + esc(rec._id) + '">Word report</button>' + askHtml(rec, true) + '</div></div>';
+}
+function cellHtml(rec, f, F, d, outliers) {
+  var carries = F.on.indexOf((d === 'BL' || d === 'AWB') ? 'T' : d) >= 0;
+  if (!carries) return '<td class="cell na">—</td>';
+  if (!rec.docs[d]) return '<td class="cell na">document missing</td>';
+  var r = rec.effRows.filter(function (x) { return x.document === d && x.field === F.name; })[0];
+  if (!r) return '<td class="cell na">not read</td>';
+  var cd = r.value === CD || r.status === CD, st = cd ? CD : r.status;
+  var sub = [];
+  if (r.status === 'LOW' && r.second_value) sub.push('re-read: ' + r.second_value + (r.second_reader ? ' (' + r.second_reader + ')' : ''));
+  if (r.pasted) sub.push('pasted reading');
+  else if (rec.overrides[keyOf(r)] && rec.overrides[keyOf(r)].value != null) sub.push('typed by ' + (r.read_by || 'a person'));
+  return '<td class="cell' + (outliers[d] ? ' out' : '') + '" title="' + esc(r.note || '') + '"><span class="v">' + esc(cd ? CD : (r.value || 'NOT STATED')) + '</span><span class="ev ' + evClass(st) + '">' + esc(cd ? 'CD' : st) + '</span>' + (sub.length ? '<span class="sub">' + esc(sub.join(' · ')) + '</span>' : '') + '</td>';
+}
+function boardDetail(sid, rec) {
+  var res = rec.result, docs = rec.expected.slice();
+  presentDocs(rec).forEach(function (d) { if (docs.indexOf(d) < 0) docs.push(d); });
+  docs.sort(function (a, b) { return DOC_ORDER.indexOf(a) - DOC_ORDER.indexOf(b); });
+  var rows = E.FIELDS.map(function (F, i) {
+    var f = res.fields.filter(function (x) { return x.field === F.name; })[0] || { result: '', clause: F.clause, readings: [] };
+    var outliers = {}; f.readings.forEach(function (x) { if (x.outlier) outliers[x.doc] = true; });
+    return '<tr><td><b>' + esc(F.short) + '</b><span class="sub clause">§' + esc(F.clause) + '</span></td>' + docs.map(function (d) { return cellHtml(rec, f, F, d, outliers); }).join('') +
+      '<td><span class="pill ' + resultClass(f.result) + '">' + esc(f.result) + '</span></td></tr>';
+  }).join('');
+  var reasons = res.reasons.length ? '<ul class="reasons">' + res.reasons.map(function (r) { return '<li><span class="pill s-' + esc(r.code) + '">' + esc(shortStatus(r.code)) + '</span><span>' + esc(r.text) + '</span><span class="clause">§' + esc(r.clause) + '</span></li>'; }).join('') + '</ul>'
+    : '<div class="pb small">Every required document is present, every field was read and agrees, and the declaration number is present and readable.</div>';
+  var fixes = res.statusCode === 'PASS' ? '<div class="pb small muted">Ready for the broker hand-off note (open the full check).</div>'
+    : res.fixes.map(function (x) { return '<div class="fix"><span class="party">' + esc(partyShort(x.party)) + '</span><span class="small">' + esc(x.action) + '</span></div>'; }).join('');
+  return '<details class="panel bdetail" id="bd-' + esc(sid) + '"><summary><span class="sid">' + esc(sid) + '</span><span class="pill s-' + esc(res.statusCode) + '">' + esc(res.status) + '</span><span class="small muted">' + esc(rec.mode) + ' · checked ' + esc(rec.when) + '</span><span class="sp" style="flex:1"></span><span class="btn" data-open="' + esc(rec._id) + '" role="button" tabindex="0">Open full check</span></summary>' +
+    '<div class="tbl-wrap"><table class="mx"><thead><tr><th>Field</th>' + docs.map(function (d) { return '<th>' + esc(d) + (rec.expected.indexOf(d) < 0 ? ' (not required)' : '') + '</th>'; }).join('') + '<th>Result</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div class="bsub"><div><h3>Why this status</h3>' + reasons + '</div><div><h3>' + (res.statusCode === 'PASS' ? 'Next step' : 'What to obtain, from whom') + '</h3>' + fixes + '</div></div></details>';
+}
+function renderBoard() {
+  var recs = {}; PACK_IDS.forEach(function (sid) { recs[sid] = latestFor(sid); });
+  var others = []; S.history.forEach(function (r) { if (PACK_IDS.indexOf(r.sid) < 0 && others.indexOf(r.sid) < 0) others.push(r.sid); });
+  others.forEach(function (sid) { recs[sid] = latestFor(sid); });
+  var done = PACK_IDS.filter(function (s) { return recs[s]; }), tally = {};
+  done.forEach(function (s) { var c = recs[s].result.statusCode; tally[c] = (tally[c] || 0) + 1; });
+  var h = [];
+  h.push('<section class="panel"><div class="ph"><h2>Read &amp; status — every shipment</h2><div class="sp"></div><span class="muted small">' + done.length + ' of 8 pack shipments checked' +
+    (done.length ? ' · ' + ['PASS', 'MISMATCH', 'CD', 'NODEC', 'MISSING'].filter(function (c) { return tally[c]; }).map(function (c) { return tally[c] + ' ' + shortStatus(c).toLowerCase(); }).join(' · ') : '') + '</span>' +
+    '<button class="btn" type="button" id="bExpand">Expand all</button><button class="btn" type="button" id="bCheck">Check documents</button></div>' +
+    '<div class="pb"><p class="small muted" style="margin:0 0 12px">The latest check of each shipment on this device. Every field is shown per document exactly as read, with its evidence status; red marks the document that disagrees. Status and reasons come from the same GR-C4 rules as the full check. To fill the board, drop all shipment folders (or the pack ZIP) at once in Check a shipment.</p>' +
+    '<div class="board-grid">' + PACK_IDS.map(function (s) { return boardCard(s, recs[s]); }).join('') + '</div>' +
+    (others.length ? '<p class="small muted" style="margin:14px 0 8px">Other checks (edited copies, new shipments)</p><div class="board-grid">' + others.map(function (s) { return boardCard(s, recs[s]); }).join('') + '</div>' : '') +
+    '</div></section>');
+  PACK_IDS.concat(others).forEach(function (s) { if (recs[s]) h.push(boardDetail(s, recs[s])); });
+  $('viewBoard').innerHTML = h.join('');
+  $('bCheck').addEventListener('click', function () { setView('check'); window.scrollTo({ top: 0 }); });
+  $('bExpand').addEventListener('click', function () {
+    var ds = document.querySelectorAll('.bdetail'), open = Array.prototype.some.call(ds, function (d) { return !d.open; });
+    ds.forEach(function (d) { d.open = open; }); this.textContent = open ? 'Collapse all' : 'Expand all';
+  });
+}
+$('viewBoard').addEventListener('click', function (e) {
+  var o = e.target.closest('[data-open]');
+  if (o) { e.preventDefault(); var id = o.getAttribute('data-open'); S.current = id; setSection('shipments'); setView('check'); evaluate(S.ships[id]); renderHistory(); window.scrollTo({ top: 0 }); return; }
+  var g = e.target.closest('[data-go]'); if (!g) return;
+  var d = $('bd-' + g.getAttribute('data-go'));
+  if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else { setView('check'); window.scrollTo({ top: 0 }); $('sidIn').value = g.getAttribute('data-go'); }
+});
+$('viewBoard').addEventListener('keydown', function (e) { var o = e.target.closest('[data-open]'); if (o && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); o.click(); } });
+
+// ---------------- v1.3: sections, settings, Ask Claude, Word report, analytics ----------------
+var SECTION = 'shipments';
+var SET = { me: '', preparedBy: '', broker: '', theme: 'auto', paper: 'A4' };
+try { Object.assign(SET, JSON.parse(localStorage.getItem('c4gate.settings') || '{}')); } catch (e) {}
+if (!SET.me) SET.me = $('meIn').value || '';
+$('meIn').value = SET.me;
+function saveSettings() { try { localStorage.setItem('c4gate.settings', JSON.stringify(SET)); localStorage.setItem('c4gate.me', SET.me); } catch (e) {} }
+$('meIn').addEventListener('change', function () { SET.me = me(); saveSettings(); });
+function applyTheme() { if (SET.theme === 'light' || SET.theme === 'dark') document.documentElement.setAttribute('data-theme', SET.theme); else document.documentElement.removeAttribute('data-theme'); }
+applyTheme();
+
+function setSection(sec) {
+  SECTION = sec;
+  $('secShipments').hidden = sec !== 'shipments'; $('secAnalytics').hidden = sec !== 'analytics'; $('secSettings').hidden = sec !== 'settings';
+  $('railShipments').hidden = sec !== 'shipments'; $('railOther').hidden = sec === 'shipments';
+  $('railOtherText').textContent = sec === 'analytics' ? 'Figures use the latest check of each shipment on this device. Check more shipments in Shipments to fill them in.' : 'Settings are kept in this browser only.';
+  document.querySelectorAll('.nav-i').forEach(function (b) { if (b.getAttribute('data-sec') === sec) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (sec === 'analytics') renderAnalytics();
+  if (sec === 'settings') renderSettings();
+  if (sec === 'shipments' && VIEW === 'board') renderBoard();
+}
+document.querySelectorAll('.nav-i').forEach(function (b) { b.addEventListener('click', function () { setSection(b.getAttribute('data-sec')); window.scrollTo({ top: 0 }); }); });
+function refreshSections() {
+  if (typeof VIEW === 'undefined') return;
+  if (SECTION === 'shipments' && VIEW === 'board') renderBoard();
+  if (SECTION === 'analytics') renderAnalytics();
+}
+function recById(id) {
+  if (S.ships[id]) return ensureEval(S.ships[id]);
+  var r = S.history.find(function (x) { return x._id === id; }); if (!r) return null;
+  S.ships[id] = fromRecord(r); return ensureEval(S.ships[id]);
+}
+async function saveBlob(blob, filename, okMsg) { await deliver(blob, filename, okMsg || 'File saved.', null); }
+
+// v1.7.1: saving a file. Inside claude.ai a page cannot download directly: the viewer's "save file" permission does it.
+// Someone opening a shared link may not have it (turned off, an app that cannot save, or a view where it is not offered).
+// Then the page says why and offers what still works, instead of a silent link click.
+async function deliver(blob, filename, okMsg, sheets) {
+  if (!IN_CLAUDE) {   // opened as a local file or another site: an ordinary download link works
+    try {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast(okMsg);
+    } catch (e) { saveHelp(blob, filename, 'other', sheets); }
+    return;
+  }
+  var dl = capDownloads || (capDownloadsP ? await capDownloadsP : null), code = 'unavailable';
+  if (dl) {
+    try { await dl.save({ filename: filename, data: blob }); toast(okMsg); return; }
+    catch (e) {
+      code = (e && e.code) || 'unavailable';
+      if (code === 'declined') { toast('Save cancelled.'); return; }
+      if (code === 'rate_limited') { toast('A save prompt is already open, or several were opened in a row. Wait a moment and press again.'); return; }
+      console.warn('[Gate Desk] save refused:', code, e && e.message);
+    }
+  }
+  var st = 'unavailable';
+  try { var pm = await window.claude.use('permissions'); if (pm) st = await pm.state('downloads'); } catch (e) {}
+  saveHelp(blob, filename, code === 'host_unavailable' ? 'app' : (st === 'denied' ? 'denied' : (st === 'prompt' ? 'prompt' : 'off')), sheets);
+}
+function sheetsTsv(sheets) {
+  var order = ['STATUS', 'FIELD_RESULTS', 'FIX_LIST', 'READINGS', 'PARTIES', 'HANDOFF'];
+  return order.filter(function (n) { return sheets[n]; }).map(function (n) {
+    return n + '\n' + sheets[n].map(function (r) { return r.map(function (c) { return String(c == null ? '' : c).replace(/[\t\r\n]+/g, ' '); }).join('\t'); }).join('\n');
+  }).join('\n\n');
+}
+function saveHelp(blob, filename, why, sheets) {
+  var old = document.getElementById('saveHelp'); if (old) old.remove();
+  var msg = {
+    denied: 'Saving files is turned off for you on this page. Press "Allow saving files", switch Downloads on, then press Try again.',
+    prompt: 'Your browser needs your OK to save files from this page. Press Try again and accept the prompt.',
+    app: 'This Claude app cannot save files. Open the same link in a web browser on a computer to save the workbook.',
+    off: 'This view of the page cannot save files for you. This can happen in some Claude apps, or when the link was opened outside the owner’s organisation. Open the link in a web browser on a computer while signed in to claude.ai, or copy the results below.',
+    other: 'This browser blocked the download.'
+  }[why] || 'Saving is not available here.';
+  var d = document.createElement('div'); d.id = 'saveHelp'; d.className = 'savehelp'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'saveHelpH');
+  d.innerHTML = '<div class="savehelp-box"><h3 id="saveHelpH">The file could not be saved</h3><p></p><p class="small muted"></p><div class="savehelp-act"></div></div>';
+  d.querySelector('p').textContent = msg;
+  d.querySelector('p.small').textContent = 'File: ' + filename;
+  var act = d.querySelector('.savehelp-act');
+  function btn(label, fn, primary) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (primary ? ' primary' : ''); b.textContent = label; b.addEventListener('click', fn); act.appendChild(b); return b; }
+  if (why === 'denied') btn('Allow saving files', async function () { try { var pm = await window.claude.use('permissions'); await pm.manage(); } catch (e) { toast('Open the page’s Permissions menu (top right) and switch Downloads on.'); } }, true);
+  if (why === 'denied' || why === 'prompt') btn('Try again', function () { d.remove(); deliver(blob, filename, 'File saved.', sheets); }, why === 'prompt');
+  if (sheets) btn('Copy results for Excel', function () { copyText(sheetsTsv(sheets), 'Copied. In Excel, click cell A1 and paste: each block is one sheet of the workbook.'); }, why !== 'denied' && why !== 'prompt');
+  btn('Close', function () { d.remove(); });
+  d.addEventListener('click', function (e) { if (e.target === d) d.remove(); });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.remove(); });
+  document.body.appendChild(d); (act.querySelector('.primary') || act.firstChild).focus();
+}
+
+// ---- shared helpers ----
+function T(rec) { return rec.mode === 'AIR' ? 'AWB' : 'BL'; }
+function docsFor(rec) {
+  var docs = rec.expected.slice(); presentDocs(rec).forEach(function (d) { if (docs.indexOf(d) < 0) docs.push(d); });
+  return docs.sort(function (a, b) { return DOC_ORDER.indexOf(a) - DOC_ORDER.indexOf(b); });
+}
+function readingsCsv(rec) {
+  var rows = [['shipment_id', 'document', 'field', 'value_as_read', 'evidence_status', 'evidence_note', 'read_by', 'second_reader_value', 'second_reader_status', 'second_reader']];
+  rec.effRows.filter(function (r) { return rec.expected.indexOf(r.document) >= 0; })
+    .sort(function (a, b) { return DOC_ORDER.indexOf(a.document) - DOC_ORDER.indexOf(b.document) || fIdx(a.field) - fIdx(b.field); })
+    .forEach(function (r) { rows.push([rec.sid, r.document, r.field, r.value, r.status, r.note || '', r.read_by || '', r.second_value || '', r.second_status || '', r.second_reader || '']); });
+  return rows.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\n');
+}
+function needPerson(rec) { return rec.effRows.filter(function (r) { return rec.expected.indexOf(r.document) >= 0 && (r.value === CD || r.status === CD || (r.status === 'LOW' && !r.second_value)); }); }
+
+// ---- Ask Claude (copies a prompt; nothing is sent anywhere) ----
+function askHtml(rec, small) {
+  return '<span class="askwrap"><button type="button" class="btn" data-ask-toggle aria-haspopup="true" aria-expanded="false">Ask Claude ▾</button><div class="askmenu" hidden role="menu">' +
+    '<button type="button" role="menuitem" data-ask="explain" data-id="' + esc(rec._id) + '"><b>Explain the status</b><span>Plain-words explanation of why ' + esc(rec.sid) + ' got its status</span></button>' +
+    '<button type="button" role="menuitem" data-ask="reread" data-id="' + esc(rec._id) + '"><b>Re-read with the Skill and compare</b><span>c4-gate-reader reads the pages you upload and lists every difference</span></button>' +
+    '<button type="button" role="menuitem" data-ask="fix" data-id="' + esc(rec._id) + '"><b>' + (rec.result && rec.result.statusCode === 'PASS' ? 'Draft the note to the broker' : 'Draft the fix request') + '</b><span>' + (rec.result && rec.result.statusCode === 'PASS' ? 'Short covering note for the broker hand-off' : 'Email to the shipper, carrier or chamber, outside-party points only') + '</span></button>' +
+    '<div class="note">Copies a ready prompt. Paste it in a chat in your own Claude Project "C4 Gate — G00". No API key, nothing is sent from this page.</div></div></span>';
+}
+function askPrompt(rec, kind) {
+  var res = rec.result;
+  var head = 'Shipment: ' + rec.sid + ' (' + rec.mode + '; desk job ' + rec.desk_job_ref + '). Documents expected: ' + rec.expected.join(', ') + '. Documents checked: ' + presentDocs(rec).join(', ') + '.\n' +
+    'Gate status from the Seabriar Gate Desk portal (' + VERSION + ', rules GR-C4 V1.1): ' + res.status + '.\n' +
+    'Reasons:\n' + (res.reasons.length ? res.reasons.map(function (r, i) { return (i + 1) + '. ' + r.text + ' (§' + r.clause + ')'; }).join('\n') : 'None.') + '\n';
+  var csv = '\nPortal readings (CSV, template layout):\n```\n' + readingsCsv(rec) + '\n```\n';
+  var who = SET.me || me() || '<Member n>';
+  if (kind === 'explain') return 'This is a fictional teaching shipment from the C4-A customs document gate. Use the GR-C4 rule card and the Week 4 evidence words from the Project.\n\n' + head + csv +
+    '\nBefore acting, check every item above against the readings and their evidence statuses. If any item conflicts with them (for example, it asks an outside party for something the desk can settle by re-reading a clear page), say so and do not act on that item.\n\nExplain to a desk member, in plain words and under 200 words, why this shipment got this status. Name the GR-C4 clause for each point. Then list, as short bullets, what must happen next and who does it. Do not change any reading, do not guess values, and do not decide classification, value or origin: that is the licensed broker\'s job.';
+  if (kind === 'reread') return 'Use the c4-gate-reader skill.\nShipment: ' + rec.sid + '. Reader: ' + who + '.\nI have uploaded this shipment\'s pages (' + rec.expected.join(', ') + ').\n\n' +
+    '1. Read every GR-C4 §2 field on every uploaded document, value exactly as printed, with one evidence status each. Output ONE CSV code block in the template layout with the header row. Never guess or copy a value from another document; unreadable is CANNOT DETERMINE, an empty box is NOT STATED.\n' +
+    '2. Then compare your readings with the portal readings below, row by row. Give a table: document, field, portal value, your value, portal status, your status, SAME or DIFFERENT. List every DIFFERENT row first, with what you see on the page.\n3. Do not give a gate status.\n4. Before acting, check every item below against the readings and their evidence statuses. If any item conflicts with them (for example, it asks an outside party for something the desk can settle by re-reading a clear page), say so and do not act on that item.\n' + csv;
+  var outside = res.fixes.filter(function (f) { return f.kind !== 'desk'; }), desk = res.fixes.filter(function (f) { return f.kind === 'desk'; });
+  var guard = '\nBefore acting, check every item above against the readings and their evidence statuses. If any item conflicts with them (for example, it asks an outside party for something the desk can settle by re-reading a clear page), say so and do not act on that item.';
+  if (res.statusCode === 'PASS') return 'This is a fictional teaching shipment from the C4-A customs document gate.\n\n' + head + guard +
+    '\n\nDraft a short, formal covering note from the Seabriar import desk to the licensed customs broker, handing over this shipment for review. Say that the gate checked only that the documents agree under GR-C4 and does not clear goods; classification, value, origin and filing are the broker\'s decisions. Mark it "DRAFT — for approval". Do not add any fact that is not above.';
+  var deskTxt = desk.length ? '\n\nDesk steps — NOT for this email (the desk does these itself; listed only so you do not ask an outside party for them):\n' + desk.map(function (f, i) { return '- ' + f.action; }).join('\n') : '';
+  if (!outside.length) return 'This is a fictional teaching shipment from the C4-A customs document gate.\n\n' + head + deskTxt + guard +
+    '\n\nNo outside party needs to be contacted for this shipment: every open point is a desk step. Do not draft an email to the shipper or carrier. Instead, draft a short internal note to the desk team listing the steps above, who does each (first reader, second reader, desk), and that the gate is re-run afterwards. Mark it "DRAFT — for approval".';
+  return 'This is a fictional teaching shipment from the C4-A customs document gate.\n\n' + head +
+    '\nWhat must be obtained from outside parties, and from whom:\n' + outside.map(function (f, i) { return (i + 1) + '. [' + f.party + '] ' + f.action; }).join('\n') + deskTxt + guard +
+    '\n\nDraft one short, formal email for each outside party in the numbered list (shipper, carrier or chamber of commerce), asking them to correct or confirm exactly those points, quoting the values as printed and the GR-C4 clause. Use the desk job reference in the subject line. Mark each "DRAFT — for approval". Do not mention the desk steps in the emails. Do not add facts, deadlines or names that are not above.';
+}
+
+// ---- Word report (one shipment per file, built in this browser) ----
+async function wordReport(rec) {
+  var D = window.docx; if (!D) { toast('The Word writer did not load. Reload the page.'); return; }
+  var res = rec.result, A4 = SET.paper !== 'Letter';
+  var FONT = 'Calibri', ACC = '1F5F8B', GREY = '5B6770', LINE = 'BFC8CF';
+  var statusColor = { PASS: '17784A', MISMATCH: 'B42B2B', CD: 'A05A00', NODEC: '7A2FB0', MISSING: '4B5563' }[res.statusCode] || '333333';
+  var dateStr = today(), prep = rec.preparedBy || SET.preparedBy || me() || '', chk = rec.checkedBy || '', broker = rec.broker || SET.broker || '';
+  function tx(t, o) { return new D.TextRun(Object.assign({ text: String(t == null ? '' : t), font: FONT }, o || {})); }
+  function para(t, o, po) { return new D.Paragraph(Object.assign({ children: Array.isArray(t) ? t : [tx(t, o)], spacing: { after: 120 } }, po || {})); }
+  function h1(t) { return new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, spacing: { before: 280, after: 140 }, children: [tx(t, { bold: true, size: 30, color: ACC })] }); }
+  function h2(t) { return new D.Paragraph({ heading: D.HeadingLevel.HEADING_2, spacing: { before: 200, after: 100 }, children: [tx(t, { bold: true, size: 24, color: '16222C' })] }); }
+  var thin = { style: D.BorderStyle.SINGLE, size: 4, color: LINE };
+  var borders = { top: thin, bottom: thin, left: thin, right: thin, insideHorizontal: thin, insideVertical: thin };
+  function cell(content, o) {
+    o = o || {}; var kids = (Array.isArray(content) ? content : [content]).map(function (c) { return c instanceof D.Paragraph ? c : new D.Paragraph({ children: [tx(c, { size: o.size || 18, bold: o.bold, color: o.color })] }); });
+    return new D.TableCell({ children: kids, shading: o.fill ? { type: D.ShadingType.CLEAR, color: 'auto', fill: o.fill } : undefined, width: o.w ? { size: o.w, type: D.WidthType.PERCENTAGE } : undefined, columnSpan: o.span, margins: { top: 60, bottom: 60, left: 90, right: 90 } });
+  }
+  function table(rows, widths, head) {
+    return new D.Table({ width: { size: 100, type: D.WidthType.PERCENTAGE }, borders: borders, rows: rows.map(function (r, i) {
+      return new D.TableRow({ tableHeader: head && i === 0, children: r.map(function (c, j) { return (c instanceof D.TableCell) ? c : cell(c, { w: widths && widths[j], bold: head && i === 0, fill: head && i === 0 ? 'E3EEF6' : undefined, size: head && i === 0 ? 17 : 18 }); }) });
+    }) });
+  }
+  var compared = res.fields.filter(function (f) { return f.clause !== '4.10'; }), agree = compared.filter(function (f) { return f.result === 'AGREE'; }).length;
+  var c = evCounts(rec), docs = docsFor(rec), need = needPerson(rec);
+  var decNo = res.decNumber || (res.fields[10] && res.fields[10].result === 'BLANK' ? 'NOT STATED' : CD);
+  var B = [];
+  // cover
+  B.push(para([tx('SEABRIAR GATE DESK', { bold: true, size: 22, color: ACC, characterSpacing: 40 })], null, { spacing: { before: 1800, after: 120 } }));
+  B.push(para([tx('Customs Document Gate Report', { bold: true, size: 52 })], null, { spacing: { after: 120 } }));
+  B.push(para([tx('Shipment ' + rec.sid + ' · ' + rec.mode + ' · desk job ' + rec.desk_job_ref, { size: 28, color: GREY })], null, { spacing: { after: 480 } }));
+  B.push(para([tx('Gate status: ', { size: 26, bold: true }), tx(res.status, { size: 26, bold: true, color: statusColor })], null, { spacing: { after: 480 } }));
+  B.push(table([
+    ['Report date', dateStr], ['Loaded at', rec.loaded_at], ['Declaration number', decNo], ['Rule card', 'GR-C4 V1.1 (evidence statuses: Week 4)'],
+    ['Prepared by', prep || '______________________'], ['Checked by (second member)', chk || '______________________'], ['Customs broker', broker || '______________________'],
+    ['Produced with', VERSION]
+  ], [38, 62]));
+  B.push(para([tx('DRAFT — for approval', { bold: true, color: 'A05A00', size: 22 })], null, { spacing: { before: 360, after: 80 } }));
+  B.push(para([tx("For the broker's review — the gate does not clear goods. It checks only that the shipment's documents are complete, readable and agree with each other.", { italics: true, color: GREY, size: 20 })]));
+  B.push(new D.Paragraph({ children: [new D.PageBreak()] }));
+  // 1 executive summary
+  B.push(h1('1. Executive summary'));
+  B.push(para('Shipment ' + rec.sid + ' (' + rec.mode + ', loaded at ' + rec.loaded_at + ') was checked on ' + (rec.when || dateStr) + ' against rule card GR-C4 V1.1. ' + presentDocs(rec).filter(function (d) { return rec.expected.indexOf(d) >= 0; }).length + ' of ' + rec.expected.length + ' required documents were received, and ' + agree + ' of ' + compared.length + ' compared fields agree across the documents.', { size: 21 }));
+  B.push(para([tx('Result: ', { bold: true, size: 21 }), tx(res.status, { bold: true, size: 21, color: statusColor }), tx(res.reasons.length ? ' — ' + res.reasons.length + ' reason' + (res.reasons.length > 1 ? 's' : '') + ' found (section 4).' : ' — no reasons found; the file is ready for broker review.', { size: 21 })]));
+  B.push(para('Readings: ' + c.HIGH + ' HIGH, ' + c.MEDIUM + ' MEDIUM, ' + c.LOW + ' LOW and ' + c.CD + ' CANNOT DETERMINE. ' + (need.length ? need.length + ' reading' + (need.length > 1 ? 's need' : ' needs') + ' a person to read or re-read the original page.' : 'No reading is waiting for a person.'), { size: 21 }));
+  if (res.statusCode !== 'PASS') B.push(para([tx('Recommendation: ', { bold: true, size: 21 }), tx('keep the shipment on HOLD and do not lodge the declaration until the actions in section 5 are complete and the gate is re-run.', { size: 21 })]));
+  else B.push(para([tx('Recommendation: ', { bold: true, size: 21 }), tx('pass the file to the licensed customs broker for review and filing decisions (section 5).', { size: 21 })]));
+  // 2 documents received
+  B.push(h1('2. Documents received'));
+  B.push(table([['Code', 'Document', 'Required', 'Received', 'How it was read']].concat(docs.map(function (d) {
+    var p = rec.docs[d];
+    return [d, E.DOC_NAMES[d], rec.expected.indexOf(d) >= 0 ? 'Yes' : 'No', p ? 'Yes' : 'NO — MISSING', p ? (p.source === 'text' ? 'PDF text layer' : p.source === 'saved' ? 'Saved check' : 'Image text recognition (OCR)') : '—'];
+  })), [10, 34, 14, 16, 26], true));
+  // 3 readings
+  B.push(h1('3. Readings'));
+  B.push(para('Each value is recorded exactly as printed, with its evidence status (HIGH, MEDIUM, LOW or CD = CANNOT DETERMINE). "—" means the document does not carry the field. A value marked ◄ is the one that disagrees.', { size: 18, color: GREY }));
+  var hdr = ['Field'].concat(docs).concat(['Result']);
+  var rws = E.FIELDS.map(function (F) {
+    var f = res.fields.filter(function (x) { return x.field === F.name; })[0] || { result: '', readings: [] }, out = {};
+    f.readings.forEach(function (x) { if (x.outlier) out[x.doc] = true; });
+    return [cell([new D.Paragraph({ children: [tx(F.short, { bold: true, size: 17 })] }), new D.Paragraph({ children: [tx('§' + F.clause, { size: 15, color: GREY })] })])].concat(docs.map(function (d) {
+      if (F.on.indexOf((d === 'BL' || d === 'AWB') ? 'T' : d) < 0) return cell('—', { size: 16, color: GREY });
+      if (!rec.docs[d]) return cell('missing', { size: 16, color: GREY });
+      var r = rec.effRows.filter(function (x) { return x.document === d && x.field === F.name; })[0];
+      if (!r) return cell('not read', { size: 16, color: GREY });
+      var cd = r.value === CD || r.status === CD;
+      return cell([new D.Paragraph({ children: [tx((cd ? CD : (r.value || 'NOT STATED')) + (out[d] ? ' ◄' : ''), { size: 16, bold: !!out[d], color: out[d] ? 'B42B2B' : undefined })] }), new D.Paragraph({ children: [tx(cd ? 'CD' : r.status, { size: 14, color: GREY, bold: true })] })]);
+    })).concat([cell(f.result || '', { size: 15, bold: true, color: f.result === 'AGREE' || f.result === 'PRESENT' ? '17784A' : 'B42B2B' })]);
+  });
+  B.push(new D.Table({ width: { size: 100, type: D.WidthType.PERCENTAGE }, borders: borders, rows: [new D.TableRow({ tableHeader: true, children: hdr.map(function (h) { return cell(h, { bold: true, fill: 'E3EEF6', size: 16 }); }) })].concat(rws.map(function (r) { return new D.TableRow({ cantSplit: true, children: r }); })) }));
+  // 4 findings
+  B.push(h1('4. Findings'));
+  if (res.reasons.length) B.push(table([['No.', 'Finding', 'Type', 'GR-C4']].concat(res.reasons.map(function (r, i) { return [String(i + 1), r.text, shortStatus(r.code), '§' + r.clause]; })), [7, 63, 18, 12], true));
+  else B.push(para('No findings. Every required document is present, every field was read and agrees, and the declaration number is present and readable.', { size: 21 }));
+  // 5 actions for the broker
+  B.push(h1('5. Actions for the broker'));
+  B.push(para('Tick each item when done. The gate does not decide classification, customs value, origin or filing; those stay with the licensed broker and the customs authority.', { size: 18, color: GREY }));
+  var acts = [];
+  if (res.statusCode !== 'PASS') {
+    acts.push('Keep the shipment on HOLD. Do not lodge the declaration while the gate status is ' + res.status + ' (GR-C4 §5).');
+    res.fixes.forEach(function (f) { acts.push(f.kind === 'desk' ? 'Desk step done: ' + f.action : 'Confirm received from ' + partyShort(f.party).toLowerCase() + ': ' + f.action); });
+    // (v1.4) readings that need a person are now listed above as desk steps
+    acts.push('Ask the desk to re-run the gate on the corrected documents and attach the new report to this file.');
+  } else {
+    var hs = (rec.effRows.filter(function (r) { return r.document === 'DEC' && r.field === E.FIELDS[4].name; })[0] || {}).value;
+    var va = (rec.effRows.filter(function (r) { return r.document === 'INV' && r.field === E.FIELDS[7].name; })[0] || {}).value;
+    var og = (rec.effRows.filter(function (r) { return r.document === 'DEC' && r.field === E.FIELDS[8].name; })[0] || {}).value;
+    acts.push('Review the documents and this report. The gate confirmed only that they agree with each other.');
+    acts.push('Decide the tariff classification' + (hs ? ' (declared HS code ' + hs + ')' : '') + '.');
+    acts.push('Confirm the customs value and currency' + (va ? ' (invoice ' + va + ')' : '') + ' and the terms of delivery.');
+    acts.push('Confirm the country of origin' + (og ? ' (' + og + ')' : '') + ' and whether any preference is claimed.');
+    var bh = {}; rec.effRows.forEach(function (r) { if (rec.expected.indexOf(r.document) >= 0 && r.status !== 'HIGH' && r.value !== CD && r.status !== CD) (bh[r.document] = bh[r.document] || []).push(r.field); });
+    Object.keys(bh).forEach(function (d) { acts.push('Check the ' + bh[d].length + ' reading' + (bh[d].length > 1 ? 's' : '') + ' below HIGH on the ' + E.DOC_NAMES[d] + ' (' + d + ') against the original page (section 3): ' + bh[d].map(function (f) { var F = E.FIELDS.filter(function (x) { return x.name === f; })[0]; return F ? F.short : f; }).join(', ') + '.'); });
+    acts.push('Complete and lodge the declaration under your own licence, or return the file to the desk with your questions.');
+  }
+  acts.forEach(function (a) { B.push(new D.Paragraph({ spacing: { after: 100 }, indent: { left: 400, hanging: 400 }, children: [tx('☐\t', { size: 24 }), tx(a, { size: 20 })], tabStops: [{ type: D.TabStopType.LEFT, position: 400 }] })); });
+  // 6 broker notes
+  B.push(h1('6. Broker notes'));
+  B.push(para('Space for the broker to write any notes, questions or decisions.', { size: 18, color: GREY }));
+  var dotted = { style: D.BorderStyle.DOTTED, size: 4, color: '9AA5AE' }, none = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+  var noteRows = []; for (var i = 0; i < 9; i++) noteRows.push(new D.TableRow({ height: { value: 440, rule: D.HeightRule.ATLEAST }, children: [new D.TableCell({ children: [new D.Paragraph('')], borders: { top: none, left: none, right: none, bottom: dotted } })] }));
+  B.push(new D.Table({ width: { size: 100, type: D.WidthType.PERCENTAGE }, borders: { top: { style: D.BorderStyle.SINGLE, size: 6, color: LINE }, bottom: { style: D.BorderStyle.SINGLE, size: 6, color: LINE }, left: { style: D.BorderStyle.SINGLE, size: 6, color: LINE }, right: { style: D.BorderStyle.SINGLE, size: 6, color: LINE }, insideHorizontal: dotted, insideVertical: none }, rows: noteRows }));
+  // 7 sign-off
+  B.push(h1('7. Sign-off'));
+  B.push(table([['Role', 'Name', 'Signature', 'Date'], ['Prepared by (desk)', prep, '', ''], ['Checked by (second member)', chk, '', ''], ['Customs broker', broker, '', '']].map(function (r, i) { return i ? r.map(function (x, j) { return j > 0 && !x ? ' ' : x; }) : r; }), [30, 28, 26, 16], true));
+  // appendix
+  B.push(new D.Paragraph({ children: [new D.PageBreak()] }));
+  B.push(h1('Appendix A. Rules applied (GR-C4 V1.1)'));
+  B.push(h2('Status order (§5)'));
+  ['HOLD — MISSING DOCUMENT', 'HOLD — NO DECLARATION NUMBER', 'HOLD — CANNOT DETERMINE (UNREADABLE)', 'HOLD — MISMATCH', 'GATE PASSED — READY FOR BROKER REVIEW'].forEach(function (t, i) { B.push(para((i + 1) + '. ' + t, { size: 19 }, { spacing: { after: 40 } })); });
+  B.push(para('The first status that applies is the gate status; every reason is listed. A shipment never passes without a readable declaration number.', { size: 18, color: GREY }, { spacing: { before: 80, after: 120 } }));
+  B.push(h2('Fields compared'));
+  B.push(table([['Field', 'Clause', 'Compared on']].concat(E.FIELDS.map(function (F) { return [F.name, '§' + F.clause, F.on.map(function (d) { return d === 'T' ? (rec.mode === 'AIR' ? 'AWB' : 'BL') : d; }).join(', ')]; })), [48, 14, 38], true));
+  B.push(h2('Evidence statuses (Week 4)'));
+  B.push(table([['Status', 'Meaning'], ['HIGH', 'Printed text read directly (PDF text layer) or confirmed by a person.'], ['MEDIUM', 'Read by text recognition from an image; check it against the page.'], ['LOW', 'Recognition unsure; a second person must re-read it (§3.2).'], ['CANNOT DETERMINE', 'Blurred, unreadable or contradictory; no value is offered (§3.3).'], ['NOT STATED', 'The box is empty on the document.']], [26, 74], true));
+  var size = A4 ? { width: 11906, height: 16838 } : { width: 12240, height: 15840 };
+  var doc = new D.Document({
+    creator: 'Seabriar Gate Desk', title: 'Customs Document Gate Report ' + rec.sid, description: 'DRAFT — for approval. SYNTHETIC teaching material.',
+    styles: { default: { document: { run: { font: FONT, size: 20 } } } },
+    sections: [{
+      properties: { page: { size: size, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } }, titlePage: true },
+      headers: { default: new D.Header({ children: [new D.Paragraph({ alignment: D.AlignmentType.RIGHT, children: [tx('Seabriar Gate Desk · Shipment ' + rec.sid + ' · DRAFT — for approval', { size: 16, color: GREY })] })] }), first: new D.Header({ children: [new D.Paragraph('')] }) },
+      footers: {
+        default: new D.Footer({ children: [new D.Paragraph({ children: [tx('SYNTHETIC — for teaching. Every company, person, number and document is fictional.   Page ', { size: 15, color: GREY }), new D.TextRun({ children: [D.PageNumber.CURRENT], size: 15, color: GREY, font: FONT }), tx(' of ', { size: 15, color: GREY }), new D.TextRun({ children: [D.PageNumber.TOTAL_PAGES], size: 15, color: GREY, font: FONT })] })] }),
+        first: new D.Footer({ children: [new D.Paragraph({ children: [tx('SYNTHETIC — for teaching. Every company, person, number and document is fictional.', { size: 15, color: GREY })] })] })
+      },
+      children: B
+    }]
+  });
+  var blob = await D.Packer.toBlob(doc);
+  window.__lastReport = blob;
+  await saveBlob(blob, 'C4_REPORT_' + rec.sid + '_' + dateStr + '.docx', 'Report saved.');
+}
+
+// one click handler for Word / Ask Claude buttons anywhere on the page
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-ask-toggle]');
+  document.querySelectorAll('.askmenu').forEach(function (m) { if (!t || m !== t.nextElementSibling) { m.hidden = true; if (m.previousElementSibling) m.previousElementSibling.setAttribute('aria-expanded', 'false'); } });
+  if (t) { e.preventDefault(); e.stopPropagation(); var m = t.nextElementSibling; m.hidden = !m.hidden; t.setAttribute('aria-expanded', String(!m.hidden)); return; }
+  var a = e.target.closest('[data-ask]');
+  if (a) { e.preventDefault(); e.stopPropagation(); var r = recById(a.getAttribute('data-id')); if (!r) return; var k = a.getAttribute('data-ask');
+    copyText(askPrompt(r, k), k === 'reread' ? 'Prompt copied. In your Claude Project, start a new chat, upload ' + r.sid + "'s pages, then paste." : 'Prompt copied. Paste it in a chat in your Claude Project.'); return; }
+  var w = e.target.closest('[data-word]');
+  if (w) { e.preventDefault(); e.stopPropagation(); var rw = recById(w.getAttribute('data-word')); if (!rw) return; toast('Building the Word report…'); wordReport(rw).catch(function (err) { console.error(err); toast('Could not build the report (' + String(err && err.message || err).slice(0, 80) + ')'); }); }
+}, true);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.askmenu').forEach(function (m) { m.hidden = true; }); });
+
+// ---- Analytics ----
+function latestAll() {
+  var ids = []; S.history.forEach(function (r) { if (ids.indexOf(r.sid) < 0) ids.push(r.sid); });
+  ids.sort(function (a, b) { var pa = PACK_IDS.indexOf(a), pb = PACK_IDS.indexOf(b); return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb) || a.localeCompare(b); });
+  return ids.map(function (sid) { return latestFor(sid); }).filter(Boolean);
+}
+function bar(segs, total, label) {
+  return '<div class="track" role="img" aria-label="' + esc(label) + '">' + segs.filter(function (x) { return x.n > 0; }).map(function (x) { return '<span class="seg ' + x.cls + '" style="width:' + (100 * x.n / Math.max(1, total)).toFixed(2) + '%" title="' + esc(x.t + ': ' + x.n) + '"></span>'; }).join('') + '</div>';
+}
+function renderAnalytics() {
+  var recs = latestAll(), el = $('secAnalytics');
+  if (!recs.length) { el.innerHTML = '<section class="panel"><div class="ph"><h2>Analytics</h2></div><div class="an-empty">No shipments checked on this device yet. Check shipments in <b>Shipments</b> and the figures appear here.</div></section>'; return; }
+  var EV = [{ k: 'HIGH', t: 'HIGH', cls: 'e-HIGH' }, { k: 'MEDIUM', t: 'MEDIUM', cls: 'e-MEDIUM' }, { k: 'LOW', t: 'LOW', cls: 'e-LOW' }, { k: 'CD', t: 'Cannot determine', cls: 'e-CD' }];
+  var tot = { HIGH: 0, MEDIUM: 0, LOW: 0, CD: 0 }, st = {}, need = [], byField = {}, byDoc = {};
+  recs.forEach(function (r) {
+    var c = evCounts(r); Object.keys(c).forEach(function (k) { tot[k] += c[k]; });
+    st[r.result.statusCode] = (st[r.result.statusCode] || 0) + 1;
+    needPerson(r).forEach(function (x) { need.push({ sid: r.sid, rec: r, row: x }); });
+    r.result.fields.forEach(function (f) { var b = byField[f.short] = byField[f.short] || { mm: 0, cd: 0, ids: [] }; if (f.result === 'MISMATCH') { b.mm++; b.ids.push(r.sid); } if (f.result === CD) b.cd++; });
+    r.effRows.forEach(function (x) { if (r.expected.indexOf(x.document) < 0) return; var d = (x.document === 'BL' || x.document === 'AWB') ? 'BL / AWB' : x.document; var b = byDoc[d] = byDoc[d] || { HIGH: 0, MEDIUM: 0, LOW: 0, CD: 0 }; var s2 = (x.status === CD || x.value === CD) ? 'CD' : x.status; if (b[s2] != null) b[s2]++; });
+  });
+  var allRead = tot.HIGH + tot.MEDIUM + tot.LOW + tot.CD, held = recs.length - (st.PASS || 0);
+  var legend = '<div class="legend">' + EV.map(function (x) { return '<span><i class="seg ' + x.cls + '"></i>' + esc(x.t) + '</span>'; }).join('') + '</div>';
+  var h = [];
+  h.push('<section class="panel"><div class="ph"><h2>Analytics</h2><div class="sp"></div><span class="muted small">Latest check of ' + recs.length + ' shipment' + (recs.length > 1 ? 's' : '') + ' on this device</span></div><div class="pb"><div class="an-kpis">' +
+    [['Shipments checked', recs.length, ''], ['Gate passed', st.PASS || 0, 'var(--pass)'], ['On hold', held, 'var(--hold)'], ['Readings', allRead, ''], ['Need a person', need.length, 'var(--cd)']].map(function (k) { return '<div class="kpi"><div class="n"' + (k[2] ? ' style="color:' + k[2] + '"' : '') + '>' + k[1] + '</div><div class="l">' + esc(k[0]) + '</div></div>'; }).join('') + '</div></div></section>');
+  // status counts + mismatches by field
+  var SC = ['PASS', 'MISMATCH', 'CD', 'NODEC', 'MISSING'], maxS = Math.max.apply(null, SC.map(function (k) { return st[k] || 0; }).concat([1]));
+  var statusHtml = SC.map(function (k) { var n = st[k] || 0, ids = recs.filter(function (r) { return r.result.statusCode === k; }).map(function (r) { return r.sid; }); return '<div class="barrow"><span class="lab"><span class="pill s-' + k + '">' + esc(shortStatus(k)) + '</span></span>' + bar([{ n: n, cls: 's-' + k, t: shortStatus(k) + (ids.length ? ' (' + ids.join(', ') + ')' : '') }], maxS, shortStatus(k) + ' ' + n) + '<span class="num">' + n + '</span></div>'; }).join('');
+  var FF = E.FIELDS.map(function (F) { return F.short; }), maxF = Math.max.apply(null, FF.map(function (k) { return (byField[k] || {}).mm || 0; }).concat([1]));
+  var fieldHtml = FF.map(function (k) { var b = byField[k] || { mm: 0, cd: 0, ids: [] }; return '<div class="barrow"><span class="lab">' + esc(k) + '</span>' + bar([{ n: b.mm, cls: 'acc', t: 'Mismatch on ' + (b.ids.join(', ') || 'none') }], maxF, k + ' mismatches ' + b.mm) + '<span class="num">' + b.mm + '</span></div>'; }).join('');
+  h.push('<div class="an-grid"><section class="panel"><div class="ph"><h2>Shipments by gate status</h2></div><div class="pb">' + statusHtml + '</div></section>' +
+    '<section class="panel"><div class="ph"><h2>Mismatches by field</h2><div class="sp"></div><span class="muted small">shipments where the field disagrees</span></div><div class="pb">' + fieldHtml + '</div></section></div>');
+  // evidence mix per shipment
+  h.push('<section class="panel"><div class="ph"><h2>Evidence mix per shipment</h2><div class="sp"></div><span class="muted small">readings by evidence status</span></div><div class="pb">' + legend +
+    recs.map(function (r) { var c = evCounts(r), n = c.HIGH + c.MEDIUM + c.LOW + c.CD; return '<div class="barrow"><span class="lab mono"><b>' + esc(r.sid) + '</b></span>' + bar(EV.map(function (x) { return { n: c[x.k], cls: x.cls, t: r.sid + ' ' + x.t }; }), n, r.sid + ' ' + c.HIGH + ' high, ' + c.MEDIUM + ' medium, ' + c.LOW + ' low, ' + c.CD + ' cannot determine') + '<span class="num">' + n + '</span></div>'; }).join('') +
+    '<details style="margin-top:10px"><summary class="small">Table view</summary><div class="tbl-wrap"><table class="ntbl"><thead><tr><th>Shipment</th><th>Status</th>' + EV.map(function (x) { return '<th>' + esc(x.t) + '</th>'; }).join('') + '<th>Total</th></tr></thead><tbody>' +
+    recs.map(function (r) { var c = evCounts(r); return '<tr><td class="mono">' + esc(r.sid) + '</td><td><span class="pill s-' + esc(r.result.statusCode) + '">' + esc(shortStatus(r.result.statusCode)) + '</span></td>' + EV.map(function (x) { return '<td class="n">' + c[x.k] + '</td>'; }).join('') + '<td class="n">' + (c.HIGH + c.MEDIUM + c.LOW + c.CD) + '</td></tr>'; }).join('') + '</tbody></table></div></details></div></section>');
+  // by document type + need a person
+  var DT = ['BL / AWB', 'INV', 'PL', 'COO', 'DEC'].filter(function (d) { return byDoc[d]; });
+  h.push('<div class="an-grid"><section class="panel"><div class="ph"><h2>Results by document type</h2></div><div class="pb">' + legend +
+    DT.map(function (d) { var b = byDoc[d], n = b.HIGH + b.MEDIUM + b.LOW + b.CD; return '<div class="barrow"><span class="lab mono"><b>' + esc(d) + '</b></span>' + bar(EV.map(function (x) { return { n: b[x.k], cls: x.cls, t: d + ' ' + x.t }; }), n, d) + '<span class="num">' + Math.round(100 * b.HIGH / Math.max(1, n)) + '%</span></div>'; }).join('') +
+    '<p class="small muted" style="margin:8px 0 0">Right column: share of readings at HIGH. PDFs read from their text layer give HIGH; scanned images read by text recognition give MEDIUM or LOW.</p>' +
+    '<div class="tbl-wrap" style="margin-top:8px"><table class="ntbl"><thead><tr><th>Document</th>' + EV.map(function (x) { return '<th>' + esc(x.t) + '</th>'; }).join('') + '</tr></thead><tbody>' + DT.map(function (d) { var b = byDoc[d]; return '<tr><td class="mono">' + esc(d) + '</td>' + EV.map(function (x) { return '<td class="n">' + b[x.k] + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div></section>' +
+    '<section class="panel"><div class="ph"><h2>Readings that need a person</h2><div class="sp"></div><span class="muted small">' + need.length + '</span></div>' +
+    (need.length ? '<div class="tbl-wrap"><table class="ntbl"><thead><tr><th>Shipment</th><th>Document · field</th><th>Why</th><th></th></tr></thead><tbody>' + need.map(function (x) { return '<tr><td class="mono">' + esc(x.sid) + '</td><td>' + esc(x.row.document + ' · ' + x.row.field) + '</td><td>' + (x.row.status === 'LOW' && x.row.value !== CD ? '<span class="ev ev-LOW">LOW</span> needs a second reader' : '<span class="ev ev-CD">CD</span> unreadable') + '</td><td><button type="button" class="btn" data-open="' + esc(x.rec._id) + '" style="padding:2px 8px;font-size:12px">Open</button></td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="pb small muted">None. Every reading has a value or a NOT STATED.</div>') + '</section></div>');
+  el.innerHTML = h.join('');
+}
+$('secAnalytics').addEventListener('click', function (e) { var o = e.target.closest('[data-open]'); if (!o) return; var id = o.getAttribute('data-open'); recById(id); S.current = id; setSection('shipments'); setView('check'); evaluate(S.ships[id]); renderHistory(); window.scrollTo({ top: 0 }); });
+
+// ---- Settings ----
+function renderSettings() {
+  var el = $('secSettings');
+  function segc(name, opts, val) { return '<div class="seg-ctl" role="group">' + opts.map(function (o) { return '<button type="button" data-set="' + name + '" data-val="' + esc(o[0]) + '" aria-pressed="' + (o[0] === val) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>'; }
+  el.innerHTML = '<div class="set-grid"><div style="display:flex;flex-direction:column;gap:16px">' +
+    '<section class="panel"><div class="ph"><h2>You</h2></div><div class="pb">' +
+    '<label class="fld">Your name or member number<input type="text" id="setMe" value="' + esc(SET.me) + '" placeholder="e.g. Member 2"><small>Used as "read by" when you type a reading, and in the Ask Claude prompts.</small></label>' +
+    '<label class="fld">Default "prepared by" for reports<input type="text" id="setPrep" value="' + esc(SET.preparedBy) + '" placeholder="e.g. Member 2 (desk)"><small>Filled into new checks, the hand-off note and the Word report.</small></label>' +
+    '<label class="fld">Default customs broker<input type="text" id="setBroker" value="' + esc(SET.broker) + '" placeholder="Broker the files go to"><small>The documents name no broker. This fills the broker field on new checks.</small></label></div></section>' +
+    '<section class="panel"><div class="ph"><h2>Look and reports</h2></div><div class="pb">' +
+    '<div class="fld">Theme' + segc('theme', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], SET.theme) + '</div>' +
+    '<div class="fld">Word report paper size' + segc('paper', [['A4', 'A4'], ['Letter', 'Letter']], SET.paper) + '</div></div></section></div>' +
+    '<div style="display:flex;flex-direction:column;gap:16px"><section class="panel"><div class="ph"><h2>Saved checks</h2><div class="sp"></div><span class="muted small">' + S.history.length + ' saved</span></div><div class="pb">' +
+    '<p class="small muted" style="margin:0 0 10px">Checks are kept on this device' + (capDb ? ' and in your claude.ai account' : '') + '. A backup file lets you move them to another computer or keep a copy with the group evidence.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="bkSave">Download backup</button><button type="button" class="btn" id="bkLoad">Restore from backup</button><input type="file" id="bkFile" accept=".json,application/json" hidden>' +
+    '<button type="button" class="btn" id="clrAll" style="margin-left:auto;color:var(--hold)">Clear saved results</button></div></div></section>' +
+    '<section class="panel"><div class="ph"><h2>About</h2></div><div class="pb"><dl class="about" style="margin:0">' +
+    '<dt>Portal</dt><dd>Seabriar Gate Desk · ' + esc(VERSION) + ' · desk re-reads are kept apart from requests to outside parties</dd>' +
+    '<dt>Rule card</dt><dd>GR-C4 V1.1 · status order §5 · evidence statuses Week 4 (HIGH, MEDIUM, LOW, CANNOT DETERMINE)</dd>' +
+    '<dt>Rule engine</dt><dd>gate_engine.js (2026-11-23) · 17 of 17 rule tests match · same results as the Excel gate record</dd>' +
+    '<dt>Reader</dt><dd>reader.js v1.7 (2026-11-30) · another field\'s label is never taken as a value · tested on outside receipts and forms (SROIE, FUNSD samples) · other label wordings accepted · an empty table cell under a header label is recognised as empty · PDF text layer = HIGH · images by text recognition = MEDIUM or LOW · photos straightened and evened out · unsure boxes re-read on their own (two reads must agree)</dd>' +
+    '<dt>Bundled libraries (offline)</dt><dd>pdf.js 4.10.38 · tesseract.js 5.1.1 · docx 9.5.1</dd>' +
+    '<dt>AI use</dt><dd>No AI runs inside this page and no API key is used. "Ask Claude" only copies a prompt for your own Claude Project chat.</dd>' +
+    '<dt>Material</dt><dd>SYNTHETIC — for teaching. Every company, person, number and document is fictional. The gate does not clear goods.</dd></dl></div></section></div></div>';
+  [['setMe', 'me'], ['setPrep', 'preparedBy'], ['setBroker', 'broker']].forEach(function (p) { $(p[0]).addEventListener('change', function () { SET[p[1]] = $(p[0]).value.trim(); if (p[1] === 'me') $('meIn').value = SET.me; saveSettings(); toast('Saved.'); }); });
+  el.querySelectorAll('[data-set]').forEach(function (b) { b.addEventListener('click', function () { SET[b.getAttribute('data-set')] = b.getAttribute('data-val'); saveSettings(); applyTheme(); renderSettings(); }); });
+  $('bkSave').addEventListener('click', function () {
+    var data = { app: 'Seabriar Gate Desk', version: VERSION, exported: new Date().toISOString(), checks: S.history };
+    saveBlob(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), 'C4_GATE_DESK_BACKUP_' + today() + '.json', 'Backup saved.');
+  });
+  $('bkLoad').addEventListener('click', function () { $('bkFile').click(); });
+  $('bkFile').addEventListener('change', function () {
+    var f = $('bkFile').files[0]; if (!f) return;
+    f.text().then(function (t) {
+      var d = JSON.parse(t), list = (d && d.checks) || [], n = 0;
+      list.forEach(function (r) { if (r && r._id && r.sid && Array.isArray(r.rows)) { delete S.ships[r._id]; saveRecord(r); n++; } });
+      toast(n ? n + ' check' + (n > 1 ? 's' : '') + ' restored.' : 'No checks found in that file.'); renderSettings();
+    }).catch(function () { toast('That file is not a Gate Desk backup.'); });
+  });
+  $('clrAll').addEventListener('click', function () {
+    var b = $('clrAll');
+    if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = 'Click again to clear all ' + S.history.length; setTimeout(function () { if (b.isConnected) { b.removeAttribute('data-sure'); b.textContent = 'Clear saved results'; } }, 4000); return; }
+    S.history.slice().forEach(function (r) { delete S.ships[r._id]; deleteRecord(r._id); });
+    toast('Saved results cleared.'); renderSettings();
+  });
+}
+
+// test hook (used by the build's browser test; harmless for viewers)
+window.__gateDesk = { handleFiles: handleFiles, state: S, setView: setView, renderBoard: renderBoard, setSection: setSection, askPrompt: askPrompt, wordReport: wordReport, recById: recById };
+// v1.7: read-only hooks for the outside test sets (portal_v1.7_tests); they change nothing on the page
+window.__gateDesk.test = { prepPage: prepPage, ocrWords: ocrWords, grayOf: grayOf, reader: R };
+
+loadHistory();
+renderEmpty();
+})();
+</script>
+
+</body></html>
